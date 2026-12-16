@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import Applayout from "./ui/Applayout";
 import PageNotFound from "./components/PageNotFound";
 import Auth from "./components/Auth";
@@ -10,9 +10,11 @@ import Garden3DView from "./components/Garden3DView";
 import Gallery from "./components/Gallery";
 import { SiteLayout } from "./components/Navbar";
 
+const Router = import.meta.env.MODE === "github-pages" ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <AuthProvider>
         <Routes>
           <Route element={<Applayout />}>
@@ -28,6 +30,6 @@ export default function App() {
           </Route>
         </Routes>
       </AuthProvider>
-    </BrowserRouter>
+    </Router>
   );
 }
