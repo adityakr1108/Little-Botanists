@@ -1,0 +1,11 @@
+Model Information:
+* title:	Chernobyl dandelion
+* source:	https://sketchfab.com/3d-models/chernobyl-dandelion-bdf2563f714544cba5a63241c1b6ccb1
+* author:	Shportun (https://sketchfab.com/oblpressa)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Chernobyl dandelion" (https://sketchfab.com/3d-models/chernobyl-dandelion-bdf2563f714544cba5a63241c1b6ccb1) by Shportun (https://sketchfab.com/oblpressa) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,11 @@
+Model Information:
+* title:	Rhubarb Flower
+* source:	https://sketchfab.com/3d-models/rhubarb-flower-91064186512d4806b510b634c49c679f
+* author:	Tamorin (https://sketchfab.com/Tamorin)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Rhubarb Flower" (https://sketchfab.com/3d-models/rhubarb-flower-91064186512d4806b510b634c49c679f) by Tamorin (https://sketchfab.com/Tamorin) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

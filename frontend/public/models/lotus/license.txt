@@ -1,0 +1,11 @@
+Model Information:
+* title:	Lotus
+* source:	https://sketchfab.com/3d-models/lotus-a96bda0564d34674acc0431d32aad81a
+* author:	寅虎 (https://sketchfab.com/yinhu)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Lotus" (https://sketchfab.com/3d-models/lotus-a96bda0564d34674acc0431d32aad81a) by 寅虎 (https://sketchfab.com/yinhu) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
