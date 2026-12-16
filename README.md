@@ -1,24 +1,83 @@
 # Little Botanists
 
-A virtual garden for young learners. The React frontend offers four 3D trails, automatic plant narration, an illustrated gallery, and short quizzes. The FastAPI backend uses PostgreSQL.
+Little Botanists is a browser-based 3D garden for young learners. Children can follow a trail, walk up to a plant, and hear a short narration about what they’re seeing. Observation prompts invite them to compare leaves, flowers, and other features before trying a quiz.
+
+**[Explore the live garden](https://adityakr1108.github.io/Little-Botanists/)**
+
+Create an account on the live site, pick a garden, and turn on sound for automatic narration. Use the on-screen controls or the arrow keys to move, and drag to look around.
+
+## What you can explore
+
+| Garden | What to look for |
+| --- | --- |
+| Antioxidant Garden | Compare cactus spines, broad leaves, and flower heads. |
+| Aromatic Garden | Visit a lotus pond and look closely at orchids, jasmine, and lavender. |
+| Ancient Garden | Follow a woodland trail and compare pine needles with broad leaves. |
+| Therapeutic Herbs | Explore raised greenhouse beds and compare thick aloe leaves with narrow rosemary leaves. |
+
+- **22 optimized 3D plant models** appear across four differently themed gardens.
+- **Plant discovery cards** show a common name, a scientific name, and an observation prompt. With sound enabled, the browser reads the description aloud when you approach.
+- **An illustrated gallery and short quizzes** give learners another way to review what they found.
+
+## How it’s built
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, Vite, and Three.js on GitHub Pages |
+| API | FastAPI on Render, with JWT authentication |
+| Database | Supabase PostgreSQL for plant data, quiz content, and accounts |
+| Models and media | GLB models and image files served from Supabase Storage |
 
 ## Run locally
 
-Create an empty PostgreSQL database and import the sample data with `psql --set ON_ERROR_STOP=1 --dbname little_botanists --file db/seed.sql`. The sample contains gardens, plants, and quiz questions. Create a fresh account in the app.
+You’ll need Python 3.12, Node.js 24, and PostgreSQL. The examples below use PowerShell and start in the repository root.
 
-Use Python 3.12 for the backend. From `backend`, install dependencies with `pip install -r requirements.txt`, copy `.env.example` to `.env`, set `DB_URI` and a fresh `JWT_SECRET`, and run `python -m uvicorn src.main:app --host 127.0.0.1 --port 8000`.
+### 1. Load the sample database
 
-Use Node 24 for the frontend. From `frontend`, run `npm ci --legacy-peer-deps` and `npm run dev`. Open the Vite URL printed in the terminal.
+Create an empty PostgreSQL database and load the sample gardens, plants, and questions. Change `postgres` if you use a different local role.
 
-## Build the frontend
-
-Run `npm run build` from `frontend` and publish `dist`. Set `VITE_API_BASE_URL` to the deployed HTTPS API URL. Configure a rewrite from `/*` to `/index.html` so opening a garden link directly works.
-
-The four built-in trails include their optimized models in the default build. To serve the models and media from Supabase Storage, upload the asset files with their object paths intact and set `VITE_ASSET_BASE_URL` to the public bucket or folder URL before building. For example:
-
-```env
-VITE_ASSET_BASE_URL=https://YOUR-PROJECT.supabase.co/storage/v1/object/public/garden-assets
+```powershell
+createdb -U postgres little_botanists
+psql -U postgres --set ON_ERROR_STOP=1 --dbname little_botanists --file db/seed.sql
 ```
 
-The bucket paths are `models/<plant>/trail.glb` and `media/<filename>`. Asset attribution is included alongside the models where supplied. Keep storage write credentials and database credentials on the server or in your local environment.
+### 2. Run the API
+
+```powershell
+Set-Location backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Edit `backend/.env` and set `DB_URI` to your PostgreSQL connection string and `JWT_SECRET` to a fresh random value. Then start the API from the `backend` directory.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn src.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the local API docs](http://127.0.0.1:8000/docs) to inspect the routes. `GET /` is public. Garden data routes such as `GET /garden/all` require a bearer token from signing in.
+
+### 3. Run the frontend
+
+Open a second terminal in the repository root.
+
+```powershell
+Set-Location frontend
+npm ci --legacy-peer-deps
+Copy-Item .env.example .env
+npm run dev
+```
+
+Open the URL printed by Vite and create a local account. By default, the frontend calls `http://localhost:8000` and uses the bundled garden assets.
+
+## Deployment
+
+- **Backend on Render.** Set the root directory to `backend`, use Python 3.12, build with `pip install -r requirements.txt`, and start with `uvicorn src.main:app --host 0.0.0.0 --port $PORT`. Store `DB_URI` and `JWT_SECRET` in Render’s environment settings. Set the health check to `/`.
+- **Frontend on GitHub Pages.** Set the repository variable `VITE_API_BASE_URL` to the Render service’s HTTPS URL. Select **GitHub Actions** as the Pages source and run the [Pages workflow](.github/workflows/deploy-pages.yml). It builds for the repository’s Pages path and uses hash routing so direct garden links work.
+- **Assets on Supabase Storage.** The Pages workflow uses the public `garden-assets` bucket. Keep paths in the form `models/<plant>/trail.glb` and `media/<filename>`. To use your own bucket, update `VITE_ASSET_BASE_URL` in the workflow. The frontend only needs public read URLs.
+
+## Credits
+
+Built by Aditya Kumar. Model attribution files are included alongside the assets where provided in [`frontend/public/models`](frontend/public/models).
 
