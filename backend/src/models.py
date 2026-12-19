@@ -24,6 +24,16 @@ class Users(Base):
 
 
 
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    token_digest = Column(String(64), unique=True, nullable=True)
+    requested_at = Column(DateTime(timezone=True), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    session_version = Column(Integer, nullable=False)
+
+
 class Plants(Base):
     """
     DB Model for plants

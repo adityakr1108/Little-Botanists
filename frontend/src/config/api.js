@@ -21,6 +21,23 @@ export function apiUrl(path) {
   return `${base}${p}`;
 }
 
+let nextAccountWarmup = 0;
+
+// Start Render while the visitor fills out the form. The form can submit independently.
+export function warmAccountApi() {
+  const now = Date.now();
+  if (now < nextAccountWarmup) return;
+  nextAccountWarmup = now + 2 * 60 * 1000;
+
+  void fetch(apiUrl("/"), {
+    cache: "no-store",
+    credentials: "omit",
+    signal: AbortSignal.timeout?.(75_000),
+  }).catch(() => {
+    // A failed warm-up must never prevent sign-in or registration.
+  });
+}
+
 export function gallery3dUrl(path) {
   const base = get3DGalleryBaseUrl();
   const p = path.startsWith("/") ? path : `/${path}`;

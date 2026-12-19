@@ -139,6 +139,10 @@ Use a separate Little Botanists key with **Sending access** scoped to this domai
 
 Complete Resend settings enable welcome and quiz-result messages. Results link to **My progress** at `/progress`. Replies use `support@adityakr1108.tech`. In **Cloudflare → Email Service → Email Routing**, onboard the root domain if needed, verify your destination Gmail, and set a rule that forwards the support alias to it. Keep Cloudflare’s root routing MX and Resend’s sending-subdomain MX on their respective hostnames. [Cloudflare Email Routing](https://developers.cloudflare.com/email-service/get-started/route-emails/)
 
+### Password recovery
+
+Little Botanists sends password reset links through Resend using the same three Render variables above. Set `BOTANISTS_PUBLIC_URL` to the canonical Cloudflare Pages origin. The links open the Cloudflare site even when the request came from the GitHub Pages edition. Deploy the backend and frontends, then use **Forgot password?** on the sign-in screen. The backend creates the `password_resets` table during startup using its existing database setup.
+
 ### Optional Apps Script fallback
 
 If the Resend settings are incomplete, the backend can use [the Apps Script relay](docs/little-botanists-email.gs). In **Apps Script → Project Settings → Script properties**, set `BOTANISTS_PUBLIC_URL` to the public frontend origin and `BOTANISTS_RELAY_SECRET` to a randomly generated 32-byte secret encoded as hex. Deploy a web app that executes as **Me** and is accessible to **Anyone**, then authorize MailApp. In Render, set `BOTANISTS_GOOGLE_SCRIPT_URL` to the HTTPS deployment URL ending in `/exec` and `BOTANISTS_GOOGLE_SCRIPT_SECRET` to the same shared secret.
