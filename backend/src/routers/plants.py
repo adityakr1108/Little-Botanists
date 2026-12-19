@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, status, HTTPException
-from ..public_cache import cache_public, read_public
+from ..public_cache import cache_public, gallery_revision, mark_gallery_changed, read_public
 from pydantic import BaseModel, constr, HttpUrl, Field, model_validator
 from ..models import Plants
 from .users import db_dependency, user_dependency, UTC_TIMEZONE
@@ -128,6 +128,7 @@ async def create_plant(db : db_dependency, user : user_dependency, plant_request
 
     db.add(plant_model)
     db.commit()
+    await mark_gallery_changed()
     db.refresh(plant_model)
 
 
@@ -143,7 +144,10 @@ async def create_plant(db : db_dependency, user : user_dependency, plant_request
 async def get_plant_with_slug_or_id(db : db_dependency, skip : int = 0, limit : int = 10):
 
 
-    key = f"plants:{skip}:{limit}" if 0 <= skip <= 2000 and limit in (10, 100) else None
+    key = None
+    if 0 <= skip <= 2000 and limit in (10, 100):
+        revision = await gallery_revision()
+        key = f"plants:{revision}:{skip}:{limit}"
     cached = await read_public(key)
     if cached is not None:
         return cached

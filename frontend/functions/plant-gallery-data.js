@@ -4,6 +4,8 @@ import { readGallery, validGallery } from "../src/lib/plantGallery.js";
 export function onRequestGet(context) {
   return serveSnapshot(context, {
     key: "little-botanists:public:v1:gallery",
+    edgeSeconds: 600,
+    refreshAfterMs: 6 * 60 * 60 * 1000,
     headers: { "Access-Control-Allow-Origin": "*" },
     valid: validGallery,
     load(signal) {
