@@ -89,6 +89,8 @@ In **Render → Environment**, configure:
 
 For a fresh installation, import [db/seed.sql](db/seed.sql) into your empty Supabase PostgreSQL database before deploying the API. Keep the database URL, Redis credentials, JWT secret, and mail keys on Render. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres) · [Render environment variables](https://render.com/docs/configure-environment-variables)
 
+New learner sessions last 24 hours. When Render has `REDIS_URL` set, the backend stores a token fingerprint in the Little Botanists Redis database with a 24-hour TTL. Sign-out removes the session and password reset revokes prior sessions through the account's session version. During a temporary verification failure, the site keeps the browser session and retries. Existing sessions retain their original expiration.
+
 ## Deploy the frontend
 
 ### Cloudflare Pages

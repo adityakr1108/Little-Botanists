@@ -8,6 +8,7 @@ import { AuthProvider } from "./ui/AuthProvider";
 import Protected from "./components/Protected";
 import Quizz from "./components/Quizz";
 import LearnerDashboard from "./components/LearnerDashboard";
+import LearnerProfile from "./components/LearnerProfile";
 import Gallery from "./components/Gallery";
 import PrivacyPolicy from "./components/PrivacyPolicy";
 import { SiteLayout } from "./components/Navbar";
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="privacy" element={<PrivacyPolicy />} />
               <Route path="quiz" element={<Protected><Quizz /></Protected>} />
               <Route path="progress" element={<Protected><LearnerDashboard /></Protected>} />
+              <Route path="profile" element={<Protected><LearnerProfile /></Protected>} />
             </Route>
             <Route path="garden/:slug" element={<Suspense fallback={<p className="botany-notice" role="status">Opening the garden…</p>}><Garden3DView /></Suspense>} />
             <Route path="*" element={<PageNotFound />} />

@@ -8,13 +8,14 @@ import Register from "./Register";
 import Login from "./Login";
 import PasswordRecovery from "./PasswordRecovery";
 import GoogleAccess from "./GoogleAccess";
+import { SessionUnavailable } from "./Protected";
 
 export default function Auth() {
   const [showLogin, setShowLogin] = useState(true);
   const [createdEmail, setCreatedEmail] = useState("");
   const [recovering, setRecovering] = useState(false);
   const [resetNotice, setResetNotice] = useState("");
-  const { user, checkingSession, setAuthToken } = useAuth();
+  const { user, checkingSession, sessionUnavailable, setAuthToken } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const token = location.hash.startsWith("#reset=") ? location.hash.slice(7) : "";
@@ -25,6 +26,7 @@ export default function Auth() {
   }, [checkingSession, token, user]);
 
   if (!token && checkingSession) return <p className="botany-notice" role="status">Loading your session…</p>;
+  if (!token && sessionUnavailable && !user) return <SessionUnavailable />;
   if (!token && user) return <Navigate replace to={location.state?.from ?? "/main"} />;
 
   function returnToSignIn() {
@@ -50,35 +52,33 @@ export default function Auth() {
       <section className="botany-auth-main">
         <Brand />
         <div className="botany-auth-inner">
-          {!recoveryForm && <div className="botany-auth-switch" aria-label="Account options">
+          {!recoveryForm && <div className="botany-auth-switch" role="group" aria-label="Account options">
             <button type="button" aria-pressed={showLogin} onClick={() => setShowLogin(true)}>Sign in</button>
             <button type="button" aria-pressed={!showLogin} onClick={() => setShowLogin(false)}>Create account</button>
           </div>}
+          <h1>{recoveryForm ? "Reset your password" : showLogin ? "Sign in" : "Create your account"}</h1>
+          <p className="botany-auth-intro">
+            {recoveryForm ? (token ? "Use 8 to 16 characters and choose a moderate or strong password." : "Enter the email on your account.")
+              : showLogin ? "Pick up where you left off in the gardens." : "Save your quiz results as you explore the gardens."}
+          </p>
           {!recoveryForm && (
-            <GoogleAccess key={String(showLogin)} create={!showLogin} onSignedIn={(accessToken) => {
+            <GoogleAccess key={String(showLogin)} create={!showLogin} onSignedIn={accessToken => {
               localStorage.setItem("token", accessToken);
               setAuthToken(accessToken);
             }} />
           )}
-          <h1>{recoveryForm ? "Reset your password" : showLogin ? "Sign in to your account" : "Create your account"}</h1>
-          <p className="botany-auth-intro">
-            {recoveryForm ? (token ? "Use 8 to 16 characters and choose a moderate or strong password." : "Enter the email on your account.")
-              : showLogin ? "Sign in to take quizzes and save your results." : "Create an account to take quizzes and keep your results."}
-          </p>
           {recoveryForm ? (
             <PasswordRecovery key={token ? "complete" : "request"} token={token} onBack={returnToSignIn} onComplete={finishReset} />
           ) : showLogin ? (
             <>
               {resetNotice && <p className="botany-auth-message" role="status">{resetNotice}</p>}
-              <Login initialEmail={createdEmail} />
-              <button type="button" className="botany-button quiet" onClick={() => setRecovering(true)}>Forgot password?</button>
+              <Login initialEmail={createdEmail} onRecover={() => setRecovering(true)} />
             </>
           ) : <Register onRegistered={finishRegistration} />}
         </div>
       </section>
-      <aside className="botany-auth-photo">
-        <img src={pathsPhoto} alt="A leafy trail in a tropical garden" fetchPriority="high" />
-        <p>Follow the trail.<br /><em>See what grows.</em></p>
+      <aside className="botany-auth-photo" aria-hidden="true">
+        <img src={pathsPhoto} alt="" />
       </aside>
     </main>
   );
