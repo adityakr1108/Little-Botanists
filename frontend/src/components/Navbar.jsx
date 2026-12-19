@@ -54,7 +54,10 @@ export function SiteLayout() {
       <a className="botany-skip" href="#page-content">Skip to content</a>
       <Navbar />
       <main id="page-content" tabIndex={-1}><Outlet /></main>
-      <footer className="botany-footer botany-width"><Brand /></footer>
+      <footer className="botany-footer botany-width">
+        <Brand />
+        <Link to="/privacy" className="botany-footer-privacy">Privacy policy</Link>
+      </footer>
     </>
   );
 }

@@ -54,7 +54,13 @@ export default function Auth() {
             <button type="button" aria-pressed={showLogin} onClick={() => setShowLogin(true)}>Sign in</button>
             <button type="button" aria-pressed={!showLogin} onClick={() => setShowLogin(false)}>Create account</button>
           </div>}
-          <h1>{recoveryForm ? "Reset your password" : showLogin ? "Welcome back." : "Start exploring."}</h1>
+          {!recoveryForm && (
+            <GoogleAccess key={String(showLogin)} create={!showLogin} onSignedIn={(accessToken) => {
+              localStorage.setItem("token", accessToken);
+              setAuthToken(accessToken);
+            }} />
+          )}
+          <h1>{recoveryForm ? "Reset your password" : showLogin ? "Sign in to your account" : "Create your account"}</h1>
           <p className="botany-auth-intro">
             {recoveryForm ? (token ? "Use 8 to 16 characters and choose a moderate or strong password." : "Enter the email on your account.")
               : showLogin ? "Sign in to take quizzes and save your results." : "Create an account to take quizzes and keep your results."}
@@ -68,12 +74,6 @@ export default function Auth() {
               <button type="button" className="botany-button quiet" onClick={() => setRecovering(true)}>Forgot password?</button>
             </>
           ) : <Register onRegistered={finishRegistration} />}
-          {!recoveryForm && (
-            <GoogleAccess onSignedIn={(accessToken) => {
-              localStorage.setItem("token", accessToken);
-              setAuthToken(accessToken);
-            }} />
-          )}
         </div>
       </section>
       <aside className="botany-auth-photo">

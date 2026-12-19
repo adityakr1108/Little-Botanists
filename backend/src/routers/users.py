@@ -334,7 +334,7 @@ def google_sign_in(request: GoogleCredential, db: db_dependency, tasks: Backgrou
 
     email = claims["email"].lower()
     if db.query(Users.id).filter(Users.email == email).first():
-        raise HTTPException(409, "Sign in with your password, then link Google from My progress.")
+        raise HTTPException(409, "This email already has a password account. Sign in with your password once, then link Google from My progress.")
     if not (email.endswith("@gmail.com") or claims.get("hd")):
         raise HTTPException(400, "Use a Gmail or Google Workspace account, or create an account with email first.")
 
