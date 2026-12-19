@@ -15,14 +15,11 @@ import { loadStatueModel } from "./modules/statue.js";
 import { loadPlantModel } from "./modules/plant.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 
-export async function fetchGardenData(slug, apiBaseUrl, authToken, signal) {
+export async function fetchGardenData(slug, apiBaseUrl, signal) {
   const base = apiBaseUrl.replace(/\/$/, "");
   const response = await fetch(`${base}/garden/${slug}`, {
     signal,
-    headers: {
-      Authorization: `Bearer ${authToken}`,
-      "Content-Type": "application/json",
-    },
+
   });
   if (!response.ok) throw new Error("Failed to load garden");
   return response.json();
@@ -47,11 +44,11 @@ function createGlowingRing(scene, x, z, innerRadius, outerRadius) {
  * Initialize the 3D garden inside the given container.
  * @param {HTMLElement} container - Root element containing #loader and [data-garden-canvas]
  * @param {string} slug - Garden slug from API
- * @param {{ apiBaseUrl: string, authToken: string, signal: AbortSignal }} options
+ * @param {{ apiBaseUrl: string, signal: AbortSignal }} options
  * @returns {Promise<{ cleanup: () => void }>}
  */
-export async function initGarden(container, slug, { apiBaseUrl, authToken, signal }) {
-  const gardenData = await fetchGardenData(slug, apiBaseUrl, authToken, signal);
+export async function initGarden(container, slug, { apiBaseUrl, signal }) {
+  const gardenData = await fetchGardenData(slug, apiBaseUrl, signal);
   signal.throwIfAborted();
 
   const previousTitle = document.title;

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, status, HTTPException
+from ..public_cache import cache_public, read_public
 from pydantic import BaseModel, constr, HttpUrl, Field, model_validator
 from ..models import Plants
 from .users import db_dependency, user_dependency, UTC_TIMEZONE
@@ -139,12 +140,15 @@ async def create_plant(db : db_dependency, user : user_dependency, plant_request
     status_code=status.HTTP_200_OK,
     response_model=List[PlantInDB]
     )
-async def get_plant_with_slug_or_id(user: user_dependency, db : db_dependency, skip : int = 0, limit : int = 10):
+async def get_plant_with_slug_or_id(db : db_dependency, skip : int = 0, limit : int = 10):
 
 
-    plants = db.query(Plants).offset(skip).limit(limit)
-
-    return plants
+    key = f"plants:{skip}:{limit}" if 0 <= skip <= 2000 and limit in (10, 100) else None
+    cached = await read_public(key)
+    if cached is not None:
+        return cached
+    plants = db.query(Plants).order_by(Plants.id).offset(skip).limit(limit).all()
+    return await cache_public(key, [PlantInDB.model_validate(plant) for plant in plants])
 
 
 # get plant with slug / id

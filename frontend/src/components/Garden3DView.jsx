@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useAuth } from "../ui/AuthProvider";
 import { getApiBaseUrl } from "../config/api";
 import { initGarden } from "../garden3d/initGarden";
 import { learningGardens } from "../garden3d/learningGardens";
@@ -17,19 +16,17 @@ export default function Garden3DView() {
 function ClassicGarden() {
   const containerRef = useRef(null);
   const { slug } = useParams();
-  const { authToken } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!containerRef.current || !slug || !authToken) return;
+    if (!containerRef.current || !slug) return;
 
     const controller = new AbortController();
     let cleanupFn;
 
     initGarden(containerRef.current, slug, {
       apiBaseUrl: getApiBaseUrl(),
-      authToken,
       signal: controller.signal,
     })
       .then(({ cleanup }) => {
@@ -46,18 +43,7 @@ function ClassicGarden() {
       controller.abort();
       cleanupFn?.();
     };
-  }, [slug, authToken]);
-
-  if (!authToken) {
-    return (
-      <div className="garden3d-fallback">
-        <p>Please sign in to view the garden.</p>
-        <button type="button" onClick={() => navigate("/auth")}>
-          Sign in
-        </button>
-      </div>
-    );
-  }
+  }, [slug]);
 
   if (error) {
     return (

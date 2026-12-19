@@ -23,7 +23,7 @@ export default function Auth() {
   return (
     <main className="botany-auth">
       <section className="botany-auth-main">
-        <Brand to="/auth" />
+        <Brand />
         <div className="botany-auth-inner">
           <div className="botany-auth-switch" aria-label="Account options">
             <button type="button" aria-pressed={showLogin} onClick={() => setShowLogin(true)}>Sign in</button>
@@ -31,7 +31,7 @@ export default function Auth() {
           </div>
           <h1>{showLogin ? "Welcome back." : "Start exploring."}</h1>
           <p className="botany-auth-intro">
-            {showLogin ? "Sign in to continue exploring the gardens." : "Create an account to visit the gardens and take the quizzes."}
+            {showLogin ? "Sign in to take quizzes and save your results." : "Create an account to take quizzes and keep your results."}
           </p>
           {showLogin ? <Login initialEmail={createdEmail} /> : <Register onRegistered={finishRegistration} />}
         </div>

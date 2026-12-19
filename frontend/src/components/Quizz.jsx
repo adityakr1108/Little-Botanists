@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { trailCatalog } from "../config/siteContent";
+import { useAuth } from "../ui/AuthProvider";
+import { apiUrl } from "../config/api";
 import SpecimenArt from "./gallery/SpecimenArt";
 
 const question = (prompt, choices, answer, explanation, picture) => ({
@@ -35,6 +37,10 @@ const followups = {
 };
 
 function QuizRound({ trail, changeTrail }) {
+  const { authToken } = useAuth();
+  const [attemptId, setAttemptId] = useState(() => crypto.randomUUID());
+  const [saveStatus, setSaveStatus] = useState("");
+  const [savedScore, setSavedScore] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [index, setIndex] = useState(0);
   const questions = [trail.quiz, ...followups[trail.slug]];
@@ -44,7 +50,27 @@ function QuizRound({ trail, changeTrail }) {
   const answer = answers[index];
   const score = answers.reduce((sum, value, i) => sum + Number(value === questions[i].answer), 0);
 
+  async function saveResult() {
+    setSaveStatus("saving");
+    try {
+      const response = await fetch(apiUrl("quiz/trail/attempts"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
+        body: JSON.stringify({ attempt_id: attemptId, garden: trail.slug, answers }),
+      });
+      if (!response.ok) throw new Error("Unable to save quiz result");
+      const result = await response.json();
+      setSavedScore(result.score);
+      setSaveStatus("saved");
+    } catch {
+      setSaveStatus("failed");
+    }
+  }
+
   function restart() {
+    setAttemptId(crypto.randomUUID());
+    setSaveStatus("");
+    setSavedScore(null);
     setAnswers([]);
     setIndex(0);
   }
@@ -53,11 +79,14 @@ function QuizRound({ trail, changeTrail }) {
     return (
       <section className="botany-quiz-panel botany-quiz-finish" aria-live="polite">
         <p className="botany-kicker">Trail complete</p>
-        <strong className="botany-score">{score}<span> / {total}</span></strong>
+        <strong className="botany-score">{savedScore ?? score}<span> / {total}</span></strong>
         <h1>Good exploring!</h1>
-        <p>You got {score} out of {total} correct on {trail.topic}.</p>
+        <p>You got {savedScore ?? score} out of {total} correct on {trail.topic}.</p>
+        <p role="status">{saveStatus === "saved" ? "Result saved to your account."
+          : saveStatus === "failed" ? "Your result could not be saved. Try saving again." : "Saving your result…"}</p>
+        {saveStatus === "failed" && <button type="button" className="botany-button quiet" onClick={saveResult}>Retry saving</button>}
         <div className="botany-actions">
-          <button type="button" className="botany-button primary" onClick={restart}>Try again</button>
+          <button type="button" className="botany-button primary" onClick={restart} disabled={saveStatus === "saving"}>Try again</button>
           <button type="button" className="botany-button quiet" onClick={changeTrail}>Choose another quiz</button>
           <Link className="botany-button quiet" to={"/garden/" + trail.slug}>Visit the trail ↗</Link>
         </div>
@@ -88,7 +117,10 @@ function QuizRound({ trail, changeTrail }) {
       {answer !== undefined && (
         <div className="botany-quiz-feedback">
           <p role="status"><strong>{answer === current.answer ? "That’s right!" : "Good try."}</strong> {current.explanation}</p>
-          <button type="button" className="botany-button primary" onClick={() => setIndex(index + 1)}>
+          <button type="button" className="botany-button primary" onClick={() => {
+            setIndex(index + 1);
+            if (index + 1 === total) void saveResult();
+          }}>
             {index + 1 === total ? "See your result" : "Next question"} →
           </button>
         </div>

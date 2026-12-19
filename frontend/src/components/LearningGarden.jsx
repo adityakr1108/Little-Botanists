@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../ui/AuthProvider";
 import { getApiBaseUrl } from "../config/api";
 import { fetchGardenData } from "../garden3d/initGarden";
 import { initializeLearningGarden } from "../garden3d/modules/learningScene";
@@ -15,46 +14,7 @@ const movement = [
   ["right", "→", "Move right"],
 ];
 
-function Activity({ quiz, close, returnToTrail }) {
-  const [answer, setAnswer] = useState(null);
-  const correct = answer === quiz.answer;
-
-  return (
-    <>
-      <div className="learning-card-heading">
-        <span>Quick quiz</span>
-        <button type="button" onClick={close} aria-label="Close quiz">×</button>
-      </div>
-      <h2>{quiz.question}</h2>
-      <div className="learning-options">
-        {quiz.choices.map((choice, index) => (
-          <button
-            type="button"
-            key={choice}
-            aria-pressed={answer === index}
-            disabled={correct}
-            onClick={() => setAnswer(index)}
-          >
-            {choice}
-          </button>
-        ))}
-      </div>
-      {answer !== null && (
-        <p className="learning-feedback" role="status">
-          {correct ? "You got it! " + quiz.explanation : "Try another answer. You can open your field notes for a clue."}
-        </p>
-      )}
-      {correct && (
-        <button type="button" className="learning-primary" onClick={returnToTrail}>
-          Back to the trail
-        </button>
-      )}
-    </>
-  );
-}
-
 export default function LearningGarden({ slug, theme }) {
-  const { authToken } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const initialStop = params.get("plant");
@@ -83,12 +43,12 @@ export default function LearningGarden({ slug, theme }) {
       if (!stop) return;
       setDiscovered((previous) => previous.has(id) ? previous : new Set([...previous, id]));
       setActiveId(id);
-      setPanel((previous) => previous === "quiz" || previous === "notes" ? previous : "plant");
+      setPanel((previous) => previous === "notes" ? previous : "plant");
     }
 
     async function start() {
       try {
-        const data = await fetchGardenData(slug, getApiBaseUrl(), authToken, controller.signal);
+        const data = await fetchGardenData(slug, getApiBaseUrl(), controller.signal);
         controller.signal.throwIfAborted();
         world = initializeLearningGarden(container, data, theme, {
           signal: controller.signal,
@@ -115,7 +75,7 @@ export default function LearningGarden({ slug, theme }) {
       world?.cleanup();
       sceneRef.current = null;
     };
-  }, [announce, authToken, initialStop, slug, stop, theme]);
+  }, [announce, initialStop, slug, stop, theme]);
 
   function visit(id) {
     sceneRef.current?.visit(id);
@@ -150,7 +110,7 @@ export default function LearningGarden({ slug, theme }) {
           <button type="button" aria-expanded={panel === "notes"} onClick={() => togglePanel("notes")}>
             Field notes
           </button>
-          <button type="button" aria-expanded={panel === "quiz"} onClick={() => togglePanel("quiz")}>
+          <button type="button" onClick={() => navigate("/quiz?garden=" + slug)}>
             Quick quiz
           </button>
         </div>
@@ -232,7 +192,7 @@ export default function LearningGarden({ slug, theme }) {
                   </button>
                 )}
                 <button type="button" className="learning-primary"
-                  onClick={() => nextStop ? visit(nextStop.id) : setPanel("quiz")}>
+                  onClick={() => nextStop ? visit(nextStop.id) : navigate("/quiz?garden=" + slug)}>
                   {nextStop ? "Next plant →" : "Try the quiz →"}
                 </button>
               </div>
@@ -268,8 +228,7 @@ export default function LearningGarden({ slug, theme }) {
             </>
           )}
 
-          {panel === "quiz" && <Activity quiz={theme.quiz} close={() => setPanel(null)}
-            returnToTrail={() => setPanel(null)} />}
+
         </aside>
       )}
     </main>
