@@ -141,7 +141,7 @@ Complete Resend settings enable welcome and quiz-result messages. Results link t
 
 ### Google sign-in
 
-In Google Auth Platform, use an External web client. Add `https://littlegarden.adityakr1108.tech` and, for GitHub Pages, `https://adityakr1108.github.io` as authorized JavaScript origins. Leave redirect URIs empty for the popup flow. Add the same public Google Client ID as `BOTANISTS_GOOGLE_CLIENT_ID` on Render and `VITE_GOOGLE_CLIENT_ID` in Cloudflare Pages and GitHub Actions. Deploy the backend and frontend. [Google Identity Services setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+In Google Auth Platform, use an External web client. Add `https://littlegarden.adityakr1108.tech` and, for GitHub Pages, `https://adityakr1108.github.io` as authorized JavaScript origins. Leave redirect URIs empty for the popup flow. The canonical production site and API have a default public client ID. GitHub Pages uses the GitHub Actions repository variable. To override the default, set the same public Google Client ID as `BOTANISTS_GOOGLE_CLIENT_ID` on Render and `VITE_GOOGLE_CLIENT_ID` in Cloudflare Pages and GitHub Actions. Deploy the backend and frontend. [Google Identity Services setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
 
 New Google users can sign in immediately. A mobile number is required when creating an account through the email form. Existing Little Botanists users sign in first and can link a Google account with the same email from **My progress**. Direct signup uses Gmail or Google Workspace accounts. Users with other Google account email addresses can register through the email form and link Google from their signed-in account.
 

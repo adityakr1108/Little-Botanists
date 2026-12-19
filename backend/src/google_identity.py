@@ -23,6 +23,11 @@ class GoogleCredential(BaseModel):
 
 def verify_google(request):
     client_id = os.getenv("BOTANISTS_GOOGLE_CLIENT_ID", "").strip()
+    if not client_id and (
+        os.getenv("BOTANISTS_PUBLIC_URL", "").strip().rstrip("/") == "https://littlegarden.adityakr1108.tech"
+        or os.getenv("RENDER_EXTERNAL_HOSTNAME") == "little-botanists-api.onrender.com"
+    ):
+        client_id = "396115621702-timc54v19tl16pt37mak9tapik17qud8.apps.googleusercontent.com"
     if not client_id:
         raise HTTPException(503, "Google sign-in is unavailable.")
     try:

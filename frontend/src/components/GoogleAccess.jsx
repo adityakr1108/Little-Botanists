@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "../config/api";
 
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
+const productionClientId = window.location.hostname === "littlegarden.adityakr1108.tech"
+  ? "396115621702-timc54v19tl16pt37mak9tapik17qud8.apps.googleusercontent.com"
+  : "";
+const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || productionClientId;
 let googleLibrary;
 
 function loadGoogleLibrary() {
