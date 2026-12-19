@@ -141,3 +141,14 @@ class QuizResult(Base):
     answers = Column(ARRAY(String), nullable=False)
     score = Column(Integer, nullable=False)
     submitted_at = Column(DateTime, nullable=False)
+
+
+class TrailQuizAttempt(Base):
+    __tablename__ = "trail_quiz_attempts"
+
+    user = Column(ForeignKey("users.id"), primary_key=True)
+    attempt_id = Column(String(36), primary_key=True)
+    garden = Column(String(40), nullable=False)
+    answers = Column(ARRAY(Integer), nullable=False)
+    score = Column(Integer, nullable=False)
+    submitted_at = Column(DateTime(timezone=True), nullable=False)

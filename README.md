@@ -81,3 +81,8 @@ Open the URL printed by Vite and create a local account. By default, the fronten
 
 Built by Aditya Kumar. Model attribution files are included alongside the assets where provided in [`frontend/public/models`](frontend/public/models).
 
+
+
+### Optional Redis cache
+
+Set REDIS_URL in the Render backend environment to cache public garden and plant-gallery reads for five minutes. Use the provider’s rediss:// URL if it requires TLS. The API reads from PostgreSQL if Redis is absent or unavailable. Quiz and account requests use PostgreSQL.

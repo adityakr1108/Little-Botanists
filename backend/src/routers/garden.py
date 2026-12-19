@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from .users import user_dependency, UTC_TIMEZONE, db_dependency
 from .plants import create_slug, PlantInDB
 from ..models import Garden, GardenPlantation, Plants, GardenObjects
+from ..public_cache import cache_public, read_public
 from typing import List
 
 
@@ -78,9 +79,13 @@ class GardenFullResponse(BaseModel):
 
 # List all gardens – must be before GET /{slug} so "/all" is not matched as slug
 @router.get('/all', status_code=status.HTTP_200_OK, response_model=List[GardenResponse])
-async def get_all_gardens(db : db_dependency, user : user_dependency):
-    gardens = db.query(Garden).all()
-    return gardens
+async def get_all_gardens(db : db_dependency):
+    key = "garden-list"
+    cached = await read_public(key)
+    if cached is not None:
+        return cached
+    gardens = db.query(Garden).filter(Garden.is_locked.is_not(True)).all()
+    return await cache_public(key, [GardenResponse.model_validate(garden) for garden in gardens])
 
 
 # route to add plant
@@ -269,10 +274,13 @@ async def create_garden(db : db_dependency, user : user_dependency, garden_detai
 
 # get garden with slug
 @router.get('/{slug}', status_code=status.HTTP_200_OK, response_model=GardenFullResponse)
-async def get_garden_with_slug(slug : str, db : db_dependency, user : user_dependency):
+async def get_garden_with_slug(slug : str, db : db_dependency):
 
-    # fetch garden via slug from db
-    garden = db.query(Garden).filter(Garden.slug == slug).first()
+    key = f"garden:{slug}" if len(slug) <= 100 else None
+    cached = await read_public(key)
+    if cached is not None:
+        return cached
+    garden = db.query(Garden).filter(Garden.slug == slug, Garden.is_locked.is_not(True)).first()
 
 
     if garden is None:
@@ -281,21 +289,23 @@ async def get_garden_with_slug(slug : str, db : db_dependency, user : user_depen
             detail=f'garden with {slug} not found'
         )
 
-    print(f'fetched garden')
-    # get plants data
+    plantation_ids = garden.plantation_ids or []
+    placements = {
+        row.id: row for row in
+        db.query(GardenPlantation).filter(GardenPlantation.id.in_(plantation_ids)).all()
+    } if plantation_ids else {}
+    plant_slugs = {row.model for row in placements.values()}
+    plants_by_slug = {
+        row.slug: row for row in db.query(Plants).filter(Plants.slug.in_(plant_slugs)).all()
+    } if plant_slugs else {}
     plantations = []
 
-    for plantation_id in garden.plantation_ids:
-        plantation_data = db.query(GardenPlantation).filter(GardenPlantation.id == plantation_id).first()
-
+    for plantation_id in plantation_ids:
+        plantation_data = placements.get(plantation_id)
         if plantation_data is None:
-            print(f'Plantation Data not found with plantation id {plantation_id}')
             continue
-
-        plant_data = db.query(Plants).filter(Plants.slug == plantation_data.model).first()
-
+        plant_data = plants_by_slug.get(plantation_data.model)
         if plant_data is None:
-            print(f'Plant data not found for slug {plantation_data.model}')
             continue
 
         plantation_full_data = PlantationFullData(
@@ -325,8 +335,12 @@ async def get_garden_with_slug(slug : str, db : db_dependency, user : user_depen
 
     objects = []
 
-    for object_id in garden.object_ids:
-        object_model = db.query(GardenObjects).filter(GardenObjects.id == object_id).first()
+    object_ids = garden.object_ids or []
+    objects_by_id = {
+        row.id: row for row in db.query(GardenObjects).filter(GardenObjects.id.in_(object_ids)).all()
+    } if object_ids else {}
+    for object_id in object_ids:
+        object_model = objects_by_id.get(object_id)
 
         if object_model is None:
             continue
@@ -344,7 +358,7 @@ async def get_garden_with_slug(slug : str, db : db_dependency, user : user_depen
             )
         )
 
-    return GardenFullResponse(
+    response = GardenFullResponse(
         id = garden.id,
         slug = garden.slug,
         title=garden.title,
@@ -354,3 +368,4 @@ async def get_garden_with_slug(slug : str, db : db_dependency, user : user_depen
         plants=plantations,
         objects=objects
     )
+    return await cache_public(key, response)

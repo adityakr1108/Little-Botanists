@@ -20,12 +20,12 @@ export default function App() {
           <Route element={<Applayout />}>
             <Route index element={<Navigate replace to="/main" />} />
             <Route path="auth" element={<Auth />} />
-            <Route element={<Protected><SiteLayout /></Protected>}>
+            <Route element={<SiteLayout />}>
               <Route path="main" element={<MainPage />} />
               <Route path="gallery" element={<Gallery />} />
-              <Route path="quiz" element={<Quizz />} />
+              <Route path="quiz" element={<Protected><Quizz /></Protected>} />
             </Route>
-            <Route path="garden/:slug" element={<Protected><Garden3DView /></Protected>} />
+            <Route path="garden/:slug" element={<Garden3DView />} />
             <Route path="*" element={<PageNotFound />} />
           </Route>
         </Routes>

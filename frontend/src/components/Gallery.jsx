@@ -1,7 +1,6 @@
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../ui/AuthProvider";
 import { apiUrl } from "../config/api";
 import { specimenCatalog, specimenCells } from "../config/siteContent";
 import GalleryCard, { kinds } from "./gallery/GalleryCard";
@@ -83,7 +82,6 @@ function PlantDetail({ plant, onClose }) {
 }
 
 export default function Gallery() {
-  const { authToken } = useAuth();
   const [records, setRecords] = useState([]);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
@@ -103,7 +101,6 @@ export default function Gallery() {
         for (let skip = 0; ; skip += batchSize) {
           const { data } = await axios.get(apiUrl("plants/all"), {
             params: { skip, limit: batchSize },
-            headers: { Authorization: "Bearer " + authToken },
             signal: controller.signal,
           });
           all.push(...data);
@@ -119,7 +116,7 @@ export default function Gallery() {
 
     loadRecords();
     return () => controller.abort();
-  }, [authToken]);
+  }, []);
 
   const search = clean(query);
   const filtered = mergePlants(records).filter((plant) => (kind === "all" || plant.kind === kind)

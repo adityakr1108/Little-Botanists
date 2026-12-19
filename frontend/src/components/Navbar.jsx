@@ -24,7 +24,7 @@ export default function Navbar() {
   function signOut() {
     localStorage.removeItem("token");
     setAuthToken(null);
-    navigate("/auth", { replace: true });
+    navigate("/main", { replace: true });
   }
 
   return (
@@ -34,13 +34,13 @@ export default function Navbar() {
         <nav aria-label="Main navigation">
           {pages.map(({ path, name: label }) => <NavLink key={path} to={path}>{label}</NavLink>)}
         </nav>
-        <details className="botany-account">
+        {user ? <details className="botany-account">
           <summary aria-label={name + " account menu"}>
             <span className="botany-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
             <span>{name}</span>
           </summary>
           <button type="button" onClick={signOut}>Sign out</button>
-        </details>
+        </details> : <Link to="/auth" className="botany-button quiet">Sign in</Link>}
       </div>
     </header>
   );

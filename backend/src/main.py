@@ -1,5 +1,6 @@
 from fastapi import FastAPI, status
 from .database import engine
+from .public_cache import public_cache_lifespan
 from .models import Base
 from .routers import plants, users, garden, quiz
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,7 +14,7 @@ origins = ["*"]
 Base.metadata.create_all(bind = engine)
 
 
-app = FastAPI()
+app = FastAPI(lifespan=public_cache_lifespan)
 app.include_router(users.router)
 app.include_router(plants.router)
 app.include_router(garden.router)

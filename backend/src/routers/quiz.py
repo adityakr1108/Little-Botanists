@@ -1,10 +1,12 @@
 from fastapi import APIRouter, status, HTTPException
 from pydantic import BaseModel, Field, model_validator, field_validator
 from .users import user_dependency, db_dependency, UTC_TIMEZONE
-from ..models import Quiz, Question, QuizResult
+from ..models import Quiz, Question, QuizResult, TrailQuizAttempt
 from enum import Enum
 from typing import List, Dict
 from datetime import datetime
+from uuid import UUID
+from sqlalchemy.dialects.postgresql import insert
 import random
 
 
@@ -437,3 +439,55 @@ async def get_all_quiz_submissions(submission_id : int, user : user_dependency, 
 
     quiz_result.quiz = generate_quiz(db=db, quiz_id=quiz_result.quiz, view='private').model_dump()
     return quiz_result
+# Built-in trail quizzes present these questions in a fixed order in the storefront.
+TRAIL_QUIZ_KEYS = {
+    "antioxidant-garden": (1, 1, 0),
+    "aromatic-garden": (2, 1, 2),
+    "ancient-garden": (0, 1, 0),
+    "therapeutic-herbs": (2, 1, 0),
+}
+
+
+class TrailQuizSubmission(BaseModel):
+    attempt_id: UUID
+    garden: str
+    answers: list[int] = Field(min_length=3, max_length=3)
+
+
+class TrailQuizRecord(BaseModel):
+    model_config = {"from_attributes": True}
+
+    attempt_id: UUID
+    garden: str
+    score: int
+    submitted_at: datetime
+
+
+@router.post("/trail/attempts", response_model=TrailQuizRecord)
+def record_trail_quiz(submission: TrailQuizSubmission, db: db_dependency, user: user_dependency):
+    key = TRAIL_QUIZ_KEYS.get(submission.garden)
+    if key is None or any(answer not in (0, 1, 2) for answer in submission.answers):
+        raise HTTPException(status_code=400, detail="Choose a valid trail and answer for each question.")
+
+    attempt_id = str(submission.attempt_id)
+    db.execute(
+        insert(TrailQuizAttempt).values(
+            user=user, attempt_id=attempt_id, garden=submission.garden,
+            answers=submission.answers,
+            score=sum(answer == expected for answer, expected in zip(submission.answers, key)),
+            submitted_at=datetime.now(UTC_TIMEZONE),
+        ).on_conflict_do_nothing(index_elements=["user", "attempt_id"])
+    )
+    db.commit()
+    record = db.get(TrailQuizAttempt, (user, attempt_id))
+    if record.garden != submission.garden or record.answers != submission.answers:
+        raise HTTPException(status_code=409, detail="This attempt was already saved with different answers.")
+    return record
+
+
+@router.get("/trail/attempts", response_model=list[TrailQuizRecord])
+def get_trail_quiz_history(db: db_dependency, user: user_dependency):
+    return (
+        db.query(TrailQuizAttempt).filter(TrailQuizAttempt.user == user)
+        .order_by(TrailQuizAttempt.submitted_at.desc()).limit(50).all()
+    )
