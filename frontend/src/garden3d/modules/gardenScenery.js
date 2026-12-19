@@ -237,5 +237,6 @@ export function addGardenScenery(scene, theme, trail, ground) {
   else if (theme.feature === "logs") woodland(props, trail, theme.stops);
   else herbWorkshop(props, trail);
   scene.add(props);
+  return props;
 }
 

@@ -101,17 +101,18 @@ export function initializeLearningGarden(container, theme, { signal, onNearby, o
 
     const canvas = renderer.domElement;
     canvas.setAttribute("aria-label", theme.topic + " interactive garden");
-    const { stations, walls, ground } = makeLearningLandscape(scene, theme, theme.stops);
+    const landscape = makeLearningLandscape(scene, theme, theme.stops);
+    const { stations, walls } = landscape;
     for (const station of stations.filter(({ form }) => form)) {
       scene.add(placeModel(makeTrailSpecimen(station), station));
       onModelStatus(station.id, "ready");
     }
-    batchGardenMeshes(scene);
-    const children = addGardenChildren(scene, theme.feature, ground, {
+    const children = addGardenChildren(scene, theme.feature, landscape, {
       releaseMeshes,
       onReady: () => { dirty = true; },
     });
     cleanups.push(children.dispose);
+    batchGardenMeshes(scene);
 
     cleanups.push(setupEventListeners(controls, camera, canvas));
     cleanups.push(setupVR(renderer, container));
