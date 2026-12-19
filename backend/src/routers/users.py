@@ -1,10 +1,13 @@
 import os
+import re
 from typing import Annotated
 from fastapi import BackgroundTasks, APIRouter, Depends, status, HTTPException
 from ..customer_email import queue_email
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from ..models import PasswordReset, Users
-from ..password_reset import complete_password_reset, request_password_reset
+from ..models import GoogleIdentity, PasswordReset, UserMobile, Users
+from ..google_identity import GoogleCredential, consume_google_nonce, verify_google
+from sqlalchemy.exc import IntegrityError
+from ..password_reset import complete_password_reset, password_policy_issue, request_password_reset
 from ..database import SessionLocal
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ValidationError, model_validator, constr, Field
@@ -58,6 +61,7 @@ class UserCreationRequest(BaseModel):
     email : constr(to_lower=True)
     password : str
     confirm_password : str
+    mobile: str = Field(min_length=1, max_length=40)
 
 
     # passwords validation
@@ -162,9 +166,22 @@ user_dependency = Annotated[int, Depends(get_current_user)]
 
 
 
+def normalize_mobile(value):
+    mobile = re.sub(r"[ ()-]", "", value.strip())
+    if not re.fullmatch(r"\+?[0-9]{7,15}", mobile):
+        raise HTTPException(status_code=400, detail="Enter a valid mobile number with 7 to 15 digits.")
+    return mobile
+
+
 # create a new user
 @router.post('/create', status_code=status.HTTP_201_CREATED)
 async def create_user(db : db_dependency, create_user_request: UserCreationRequest, tasks: BackgroundTasks):
+
+    issue = password_policy_issue(create_user_request.password)
+    if issue:
+        raise HTTPException(status_code=400, detail=issue)
+
+    mobile = normalize_mobile(create_user_request.mobile)
 
     # check email already used or not
 
@@ -198,6 +215,8 @@ async def create_user(db : db_dependency, create_user_request: UserCreationReque
 
     # saving user to db
     db.add(user_model)
+    db.flush()
+    db.add(UserMobile(user_id=user_model.id, mobile=mobile))
     db.commit()
     queue_email(tasks, "welcome", user_model.email)
 
@@ -214,7 +233,7 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordResetCompletion(BaseModel):
     token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
-    password: str = Field(min_length=15, max_length=72)
+    password: str
 
 
 @router.post("/password-reset/request", status_code=status.HTTP_202_ACCEPTED)
@@ -225,8 +244,9 @@ def start_password_reset(request: PasswordResetRequest, tasks: BackgroundTasks):
 
 @router.post("/password-reset/complete")
 def finish_password_reset(request: PasswordResetCompletion, db: db_dependency):
-    if len(request.password.encode("utf-8")) > 72:
-        raise HTTPException(status_code=400, detail="Use a password of no more than 72 UTF-8 bytes.")
+    issue = password_policy_issue(request.password)
+    if issue:
+        raise HTTPException(status_code=400, detail=issue)
     if not complete_password_reset(db, request.token, request.password):
         raise HTTPException(status_code=400, detail="This reset link is invalid or expired. Request a new one.")
     return {"detail": "Password changed. Sign in with your new password."}
@@ -272,7 +292,10 @@ async def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm
             detail="invalid email and password",
         )
 
-    # creating jwt token
+    return issue_session(user, session_version)
+
+
+def issue_session(user, session_version=0):
     payload = {
         "id" : user.id,
         "session_version": session_version or 0,
@@ -289,6 +312,73 @@ async def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm
         "token_type" : "Bearer"
     }
 
+
+
+@router.post("/google")
+def google_sign_in(request: GoogleCredential, db: db_dependency, tasks: BackgroundTasks):
+    claims, nonce = verify_google(request)
+    subject = claims["sub"]
+    existing = (
+        db.query(Users, PasswordReset.session_version)
+        .join(GoogleIdentity, GoogleIdentity.user_id == Users.id)
+        .outerjoin(PasswordReset, PasswordReset.user_id == Users.id)
+        .filter(GoogleIdentity.subject == subject)
+        .first()
+    )
+    if existing:
+        user, session_version = existing
+        consume_google_nonce(db, nonce)
+        result = issue_session(user, session_version)
+        db.commit()
+        return result
+
+    email = claims["email"].lower()
+    if db.query(Users.id).filter(Users.email == email).first():
+        raise HTTPException(409, "Sign in with your password, then link Google from My progress.")
+    if not (email.endswith("@gmail.com") or claims.get("hd")):
+        raise HTTPException(400, "Use a Gmail or Google Workspace account, or create an account with email first.")
+
+    first_name = claims.get("given_name") or claims.get("name")
+    last_name = claims.get("family_name")
+    user = Users(
+        email=email,
+        first_name=first_name[:120] if isinstance(first_name, str) else "Learner",
+        last_name=last_name[:120] if isinstance(last_name, str) else None,
+        hashed_password="!",
+        created_at=datetime.now(UTC_TIMEZONE),
+    )
+    try:
+        consume_google_nonce(db, nonce)
+        db.add(user)
+        db.flush()
+        db.add(GoogleIdentity(subject=subject, user_id=user.id))
+        result = issue_session(user)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "The account already exists. Try signing in again.") from None
+    queue_email(tasks, "welcome", email)
+    return result
+
+
+@router.post("/google/link")
+def link_google(request: GoogleCredential, db: db_dependency, user_id: user_dependency):
+    claims, nonce = verify_google(request)
+    user = db.query(Users).filter(Users.id == user_id).with_for_update().first()
+    if user is None or user.email.lower() != claims["email"].lower():
+        raise HTTPException(400, "Choose the Google account with the same email as your Little Botanists account.")
+    linked = db.query(GoogleIdentity).filter(GoogleIdentity.user_id == user_id).first()
+    if linked is not None and linked.subject != claims["sub"]:
+        raise HTTPException(409, "This Little Botanists account already has a Google sign-in linked.")
+    try:
+        consume_google_nonce(db, nonce)
+        if linked is None:
+            db.add(GoogleIdentity(subject=claims["sub"], user_id=user_id))
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "That Google account is already linked.") from None
+    return {"detail": "Google sign-in linked."}
 
 
 # get my user info

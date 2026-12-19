@@ -38,6 +38,7 @@ jobs:
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_GALLERY_CACHE_URL: ${{ vars.VITE_GALLERY_CACHE_URL || 'https://littlegarden.adityakr1108.tech/plant-gallery-data' }}
           VITE_ASSET_BASE_URL: https://msxyopzoujriapunpngi.supabase.co/storage/v1/object/public/garden-assets
         run: npm run build -- --mode github-pages

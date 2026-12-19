@@ -1,6 +1,7 @@
 import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
+from unicodedata import category
 
 import bcrypt
 from sqlalchemy import select
@@ -11,6 +12,44 @@ from .models import PasswordReset, Users
 
 RESET_LIFETIME = timedelta(minutes=30)
 REQUEST_COOLDOWN = timedelta(minutes=5)
+
+
+def reset_password_score(password):
+    """Match the Market Walk password reset policy."""
+    length = len(password)
+    if not 8 <= length <= 16:
+        return 0
+
+    types = {category(character) for character in password}
+    if "Cs" in types:
+        return 0
+    folded = password.lower()
+    if any(pattern in folded for pattern in (
+        "password", "passw0rd", "qwerty", "123456", "letmein", "changeme", "welcome",
+    )):
+        return 1
+
+    groups = sum((
+        bool(types & {"Ll", "Lo"}),
+        "Lu" in types,
+        any(kind.startswith("N") for kind in types),
+        any(kind.startswith(("P", "S")) for kind in types),
+    ))
+    distinct = len(set(password))
+    if length >= 12 and distinct >= 8 and groups >= 3:
+        return 3
+    if distinct >= 6 and (groups >= 2 or length >= 12):
+        return 2
+    return 1
+
+
+def password_policy_issue(password):
+    score = reset_password_score(password)
+    if score == 0:
+        return "Use a password with 8 to 16 characters."
+    if score == 1:
+        return "Choose a moderate or strong password. Avoid common words and repeated characters."
+    return None
 
 
 def token_digest(token):
