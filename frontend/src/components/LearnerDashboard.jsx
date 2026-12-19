@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { apiUrl } from "../config/api";
 import { trailCatalog } from "../config/siteContent";
 import { useAuth } from "../ui/AuthProvider";
-import GoogleAccess from "./GoogleAccess";
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -31,11 +30,13 @@ export default function LearnerDashboard() {
 
   return (
     <div className="botany-width learner-dashboard">
-      <section className="botany-page-intro">
-        <h1>My quiz progress</h1>
-        <p className="botany-lede">See your recent quiz attempts and your best score on each trail.</p>
-      </section>
-      <GoogleAccess authToken={authToken} />
+      <header className="learner-progress-header">
+        <div>
+          <h1>My quiz progress</h1>
+          <p>Revisit your recent scores and choose a garden to practice.</p>
+        </div>
+        <Link to="/profile" className="botany-button quiet">My profile</Link>
+      </header>
       {error ? <div role="alert" className="learner-panel">
         <p>Quiz history could not load.</p>
         <button type="button" className="botany-button quiet" onClick={() => { setError(false); setRevision(value => value + 1); }}>Try again</button>
@@ -47,10 +48,14 @@ export default function LearnerDashboard() {
               const scores = history.filter(attempt => attempt.garden === trail.slug);
               const best = scores.length ? Math.max(...scores.map(attempt => attempt.score)) : null;
               return <article key={trail.slug} className="learner-panel">
-                <h3>{trail.title}</h3>
-                <p>{best === null ? "No attempts yet" : "Best score " + best + " / 3"}</p>
-                {best !== null && <span>{scores.length} {scores.length === 1 ? "attempt" : "attempts"}</span>}
-                <Link className="botany-button quiet" to={"/quiz?garden=" + trail.slug}>{best === null ? "Take quiz" : "Retake quiz"}</Link>
+                <img className="learner-trail-photo" src={trail.src} alt="" loading="lazy" width="320" height="112" />
+                <div className="learner-trail-body">
+                  <h3>{trail.title}</h3>
+                  {best === null ? <p>No attempts yet</p> : <p><strong>{best} / 3</strong> best of {scores.length} {scores.length === 1 ? "recent attempt" : "recent attempts"}</p>}
+                  <Link className="botany-button quiet" aria-label={(best === null ? "Take quiz for " : "Retake quiz for ") + trail.title} to={"/quiz?garden=" + trail.slug}>
+                    {best === null ? "Take quiz" : "Retake quiz"}
+                  </Link>
+                </div>
               </article>;
             })}
           </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../ui/AuthProvider";
 import titleImage from "../assets/little-botanists-icon.png";
@@ -18,14 +19,23 @@ export function Brand({ to = "/main" }) {
 }
 
 export default function Navbar() {
-  const { user, setAuthToken } = useAuth();
+  const { user, signOut, checkingSession, sessionUnavailable } = useAuth();
   const navigate = useNavigate();
   const name = user?.first_name || "Explorer";
+  const [signOutError, setSignOutError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
 
-  function signOut() {
-    localStorage.removeItem("token");
-    setAuthToken(null);
-    navigate("/main", { replace: true });
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      await signOut();
+      navigate("/main", { replace: true });
+    } catch {
+      setSignOutError("Could not sign out. Try again shortly.");
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   return (
@@ -41,8 +51,14 @@ export default function Navbar() {
             <span className="botany-avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
             <span>{name}</span>
           </summary>
-          <button type="button" onClick={signOut}>Sign out</button>
-        </details> : <Link to="/auth" className="botany-button quiet botany-sign-in">Sign in</Link>}
+          <div className="botany-account-menu">
+            <NavLink to="/profile" onClick={event => event.currentTarget.closest("details").open = false}>My profile</NavLink>
+            <button type="button" disabled={signingOut} onClick={handleSignOut}>{signingOut ? "Signing out…" : "Sign out"}</button>
+            {signOutError && <p className="botany-auth-message" role="alert">{signOutError}</p>}
+          </div>
+        </details> : checkingSession ? <span className="botany-button quiet botany-sign-in" role="status">Checking account…</span>
+          : sessionUnavailable ? <Link to="/profile" className="botany-button quiet botany-sign-in">Check account</Link>
+          : <Link to="/auth" className="botany-button quiet botany-sign-in">Sign in</Link>}
       </div>
     </header>
   );

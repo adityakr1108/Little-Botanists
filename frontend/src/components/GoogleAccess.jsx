@@ -35,11 +35,10 @@ function toHex(bytes) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export default function GoogleAccess({ authToken, create = false, onSignedIn }) {
+export default function GoogleAccess({ authToken, create = false, onSignedIn, onLinked }) {
   const buttonRef = useRef(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
-  const [linked, setLinked] = useState(false);
   const submitRef = useRef(null);
   const requestRef = useRef(null);
   const activeRequest = useRef(false);
@@ -62,7 +61,7 @@ export default function GoogleAccess({ authToken, create = false, onSignedIn }) 
       const data = await response.json();
       if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Google sign-in failed.");
       if (signal?.aborted) return;
-      if (authToken) setLinked(true);
+      if (authToken) onLinked();
       else if (data.access_token) onSignedIn(data.access_token);
       else throw new Error("Google sign-in did not complete.");
     } catch (reason) {
@@ -81,6 +80,7 @@ export default function GoogleAccess({ authToken, create = false, onSignedIn }) 
     requestRef.current = controller;
     const container = buttonRef.current;
     let verifier;
+    let observer;
 
     async function mountButton() {
       try {
@@ -95,7 +95,23 @@ export default function GoogleAccess({ authToken, create = false, onSignedIn }) 
             if (!controller.signal.aborted && credential) submitRef.current({ credential, verifier });
           },
         });
-        google.renderButton(container, { theme: "outline", size: "large", text: authToken ? "continue_with" : create ? "signup_with" : "signin_with" });
+        let lastWidth;
+        function renderButton() {
+          const width = Math.min(400, container.clientWidth);
+          if (controller.signal.aborted || width <= 0 || width === lastWidth) return;
+          lastWidth = width;
+          container.replaceChildren();
+          google.renderButton(container, {
+            theme: "outline",
+            size: "large",
+            text: authToken ? "continue_with" : create ? "signup_with" : "signin_with",
+            width,
+          });
+        }
+
+        renderButton();
+        observer = new ResizeObserver(renderButton);
+        observer.observe(container);
       } catch (reason) {
         if (!controller.signal.aborted) setError(reason.message || "Google sign-in is unavailable.");
       }
@@ -104,17 +120,16 @@ export default function GoogleAccess({ authToken, create = false, onSignedIn }) 
     mountButton();
     return () => {
       controller.abort();
+      observer?.disconnect();
       container?.replaceChildren();
     };
   }, [authToken, create]);
 
-  if (!clientId) return null;
+  if (!clientId) return authToken ? <p>Google linking is unavailable on this site.</p> : null;
   return (
-    <div className={authToken ? "botany-auth-form" : "botany-auth-form botany-auth-google"}>
-      {authToken && <h2>Link Google sign-in</h2>}
-      <div ref={buttonRef} hidden={linked} />
-      {working && <p role="status">Checking your Google sign-in…</p>}
-      {linked && <p className="botany-auth-message" role="status">Google sign-in linked.</p>}
+    <div className="botany-google-access">
+      <div className="botany-google-button" ref={buttonRef} />
+      {working && <p role="status">{authToken ? "Connecting your Google account…" : "Checking your Google sign-in…"}</p>}
       {error && <p className="botany-auth-message" role="alert">{error}</p>}
       {!authToken && <p className="botany-auth-divider">or use email</p>}
     </div>

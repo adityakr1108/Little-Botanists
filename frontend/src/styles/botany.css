@@ -29,7 +29,9 @@
 .botany-account summary::-webkit-details-marker { display: none; }
 .botany-account summary > span:last-child { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .botany-avatar { display: grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; background: #e7ebc6; font-weight: 800; }
-.botany-account button { position: absolute; min-width: 104px; top: 48px; right: 0; z-index: 2; padding: 10px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 14px #1e322214; }
+.botany-account-menu { position: absolute; z-index: 2; top: calc(100% + 8px); right: 0; display: grid; min-width: 155px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 8px 24px #1e322217; }
+.botany-account-menu > :is(a, button) { padding: 9px 12px; text-align: left; white-space: nowrap; border-radius: 7px; }
+.botany-account-menu > :is(a, button):hover, .botany-account-menu a[aria-current="page"] { background: #e8efdc; }
 .botany-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 55px; border-top: 1px solid var(--line); padding: 24px 0 34px; }
 .botany-footer-privacy, .botany-privacy-copy a { text-decoration: underline; text-underline-offset: 4px; }
 .botany-privacy-copy { max-width: 70ch; display: grid; gap: 24px; padding-bottom: 18px; }
@@ -160,17 +162,20 @@
 .botany-quiz-finish h1 { margin: 0; }
 .botany-quiz-finish .botany-actions { margin-top: 15px; }
 
-.botany-auth { min-height: 100vh; display: grid; grid-template-columns: minmax(350px, .9fr) 1.1fr; background: #fffdf4; }
-.botany-auth-main { padding: 34px clamp(20px, 5vw, 74px); display: flex; flex-direction: column; }
-.botany-auth-inner { width: min(100%, 386px); margin: auto; padding: 27px 0; }
-.botany-auth-switch { display: inline-flex; gap: 3px; padding: 4px; background: #edf0e3; border-radius: 10px; }
-.botany-auth-switch button { padding: 7px 10px; font-weight: 800; font-size: 13px; border-radius: 7px; }
-.botany-auth-switch button[aria-pressed=true] { background: #fffdf8; box-shadow: 0 1px 5px #20392819; }
-.botany-auth-inner h1 { font-size: clamp(36px, 4.5vw, 59px); letter-spacing: -.06em; line-height: 1.04; margin: 15px 0 5px; }
-.botany-auth-intro { color: var(--muted); margin-bottom: 18px; }
-.botany-auth-form { display: grid; gap: 13px; }
+.botany-auth { min-height: 100vh; display: grid; grid-template-columns: minmax(420px, 1fr) minmax(0, 1.08fr); background: #eef0e5; }
+.botany-auth-main { display: flex; flex-direction: column; gap: clamp(22px, 5vh, 43px); min-width: 0; padding: clamp(20px, 3vw, 44px); }
+.botany-auth-inner { box-sizing: border-box; width: min(100%, 478px); margin: auto; padding: clamp(18px, 3vw, 38px); border: 1px solid var(--line); border-radius: 23px; background: var(--paper); box-shadow: 0 15px 44px #2437230c; }
+.botany-auth-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #edf0e3; border-radius: 12px; }
+.botany-auth-switch button { padding: 9px 5px; font-weight: 800; font-size: 14px; border-radius: 9px; }
+.botany-auth-switch button[aria-pressed=true] { color: #244333; background: #fffdf8; box-shadow: 0 1px 4px #20392822; }
+.botany-auth-inner h1 { font-size: clamp(34px, 3.7vw, 49px); letter-spacing: -.055em; line-height: 1.04; margin: 21px 0 7px; }
+.botany-auth-intro { color: var(--muted); margin-bottom: 21px; }
+.botany-auth-form, .botany-google-access { display: grid; gap: 13px; min-width: 0; }
 .botany-auth-form .botany-button { width: 100%; }
-.botany-auth-google { margin-top: 18px; }
+.botany-google-access { grid-template-columns: minmax(0, 1fr); }
+.botany-google-button { width: 100%; max-width: 400px; min-height: 40px; }
+.botany-auth-inner .botany-google-access { margin-bottom: 16px; }
+.botany-auth-recover { justify-self: end; color: var(--green); font-size: 14px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .botany-auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
 .botany-auth-divider::before, .botany-auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .botany-field label { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 750; }
@@ -182,10 +187,7 @@
 .botany-auth-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .botany-auth-message { border-radius: 9px; color: #2c593a; background: #e8efda; padding: 9px 11px; font-size: 14px; }
 .botany-auth-message[role=alert] { background: #faecdb; color: #75402d; }
-.botany-auth-photo { position: relative; overflow: hidden; border-radius: 23px; margin: 12px 12px 12px 0; min-height: 470px; background: #355334; }
-.botany-auth-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,#0c261bcc,transparent 52%); }
-.botany-auth-photo p { z-index: 1; position: absolute; left: clamp(20px,4vw,55px); right: 12px; bottom: clamp(24px,4vw,55px); color: #fffdef; font: 700 clamp(36px, 4.3vw, 62px)/1.0 var(--heading); letter-spacing: -.06em; }
-.botany-auth-photo em { color: #edf2cc; }
+.botany-auth-photo { position: sticky; top: 14px; align-self: start; height: calc(100vh - 28px); min-height: 470px; overflow: hidden; border-radius: 23px; margin: 14px 14px 14px 0; background: #355334; }
 .botany-missing { padding: 28px 0 50px; }
 .botany-missing h1 { margin: 30px 0 6px; }
 .botany-missing .botany-button { margin-top: 14px; }
@@ -227,9 +229,9 @@
   .botany-dialog-art .botany-atlas { width: 133px; }
   .botany-dialog-body { padding: 14px 15px 18px; }
   .botany-auth { grid-template-columns: 1fr; }
-  .botany-auth-main { padding: 19px 15px; }
-  .botany-auth-inner { margin-top: 8px; padding-bottom: 0; }
-  .botany-auth-photo { min-height: 180px; margin: 7px 12px 12px; border-radius: 15px; }
+  .botany-auth-main { padding: 19px 15px 28px; }
+  .botany-auth-inner { margin: 0 auto; }
+  .botany-auth-photo { display: none; }
 }
 @media (max-width: 380px) {
   .botany-nav-row { grid-template-columns: minmax(0, 1fr) auto; }
@@ -240,13 +242,38 @@
   .botany-site *, .botany-site *::before, .botany-site *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
-.learner-dashboard > section + section { margin-top: 28px; }
+.learner-profile, .learner-dashboard { display: grid; gap: clamp(19px, 3vw, 30px); padding-block: clamp(22px, 4vw, 46px) 10px; }
+.learner-profile-header { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(170px, 29vw, 282px); padding: clamp(18px, 4vw, 38px); overflow: hidden; border-radius: 24px; color: #fffdf1; background: #28462e; }
+.learner-profile-header > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
+.learner-profile-header::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #152d22e6, #152d228c 55%, #152d2240); }
+.learner-profile-identity { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); min-width: 0; }
+.learner-profile-identity h1, .learner-progress-header h1 { font-size: clamp(2rem, 4.4vw, 3.65rem); letter-spacing: -.045em; line-height: 1.05; }
+.learner-profile-identity h1 { color: inherit; }
+.learner-profile-identity p { margin-top: 6px; overflow-wrap: anywhere; }
+.learner-profile-avatar { display: grid; place-items: center; flex: none; width: clamp(46px, 7vw, 72px); aspect-ratio: 1; border: 3px solid #f4f6dd; border-radius: 50%; background: #e3ebc5; color: #25402b; font: 700 clamp(18px, 3vw, 26px)/1 var(--heading); }
+.learner-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.learner-panel { border: 1px solid var(--line); background: var(--paper); padding: 18px; border-radius: 17px; }
+.learner-profile-card { min-width: 0; padding: clamp(16px, 3vw, 25px); }
+.learner-profile-card h2 { margin-bottom: 15px; font-size: 1.55rem; }
+.learner-profile-card p { margin-block: 9px 13px; color: var(--muted); overflow-wrap: anywhere; }
+.learner-profile-details div { display: grid; grid-template-columns: minmax(84px, .55fr) minmax(0, 1fr); gap: 12px; padding-block: 8px; }
+.learner-profile-details div + div { border-top: 1px solid var(--line); }
+.learner-profile-details dt { color: var(--muted); }
+.learner-profile-details dd { margin: 0; overflow-wrap: anywhere; }
+.learner-google-row, .learner-progress-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.learner-connection { padding: 4px 9px; border-radius: 10px; color: #514c38; background: #ede8d7; font-size: .82rem; }
+.learner-connection[data-connected="true"] { color: #264a2d; background: #e0edda; }
+.learner-profile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.learner-progress-header { padding: clamp(17px, 3vw, 32px); border: 1px solid #dce5d2; border-radius: 22px; background: #e9efdf; }
+.learner-progress-header p { margin-top: 7px; color: var(--muted); }
 .learner-dashboard section > h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 12px; }
-.learner-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 14px; }
-.learner-panel { border: 1px solid var(--line); background: var(--paper); padding: 18px; border-radius: 14px; }
-.learner-grid .learner-panel { display: grid; align-content: start; gap: 6px; }
-.learner-grid h3 { font-size: 1.32rem; }
-.learner-grid .botany-button { justify-self: start; margin-top: 6px; }
+.learner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; }
+.learner-grid .learner-panel { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.learner-trail-photo { display: block; width: 100%; height: 112px; object-fit: cover; background: #e4ebd6; }
+.learner-trail-body { display: grid; flex: 1; grid-template-rows: auto 1fr auto; gap: 8px; padding: 15px; }
+.learner-trail-body h3 { font-size: 1.3rem; }
+.learner-trail-body p { color: var(--muted); }
+.learner-trail-body .botany-button { justify-self: start; }
 .learner-attempts { list-style: none; }
 .learner-attempts li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 12px; padding-block: 9px; }
 .learner-attempts li + li { border-top: 1px solid var(--line); }
@@ -255,4 +282,8 @@
   .botany-nav-row nav { flex-wrap: wrap; }
   .learner-attempts li { grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; }
   .learner-attempts time { grid-column: 1 / -1; }
+  .learner-profile-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 365px) {
+  .botany-auth-names { grid-template-columns: 1fr; }
 }

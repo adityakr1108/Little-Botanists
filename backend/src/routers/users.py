@@ -1,7 +1,9 @@
 import os
 import re
+from uuid import uuid4
 from typing import Annotated
 from fastapi import BackgroundTasks, APIRouter, Depends, status, HTTPException
+from ..account_sessions import SESSION_TTL, redis_session_operation
 from ..customer_email import queue_email
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from ..models import GoogleIdentity, PasswordReset, UserMobile, Users
@@ -27,7 +29,6 @@ UTC_TIMEZONE = timezone.utc
 # JWT Configs
 JWT_SECRET = os.getenv('JWT_SECRET')
 JWT_ALGORITHM = "HS256"
-JWT_EXPIRATION_DAYS = 7
 
 
 # user api router
@@ -109,7 +110,7 @@ class UserLoginRequest(BaseModel):
 class UserPublicResponse(BaseModel):
     id : int
     first_name : str
-    last_name : str = Field(default=None)
+    last_name: str | None = None
 
 
     class Config:
@@ -121,6 +122,7 @@ class UserPublicResponse(BaseModel):
 class UserPrivateResponse(UserPublicResponse):
     email : str
     created_at : datetime
+    google_linked: bool
 
 
 
@@ -151,6 +153,8 @@ def get_current_user(db: db_dependency, jwt_token: Annotated[str, Depends(oauth2
                 detail="user not authenticated"
             )
 
+        if payload.get("redis_session") and not redis_session_operation("check", user_id, jwt_token):
+            raise JWTError("Session expired or ended")
         return int(user_id)
 
 
@@ -163,6 +167,13 @@ def get_current_user(db: db_dependency, jwt_token: Annotated[str, Depends(oauth2
 
 # user dependency for getting current user
 user_dependency = Annotated[int, Depends(get_current_user)]
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(user_id: user_dependency, token: Annotated[str, Depends(oauth2_bearer)]):
+    claims = jwt.decode(token, key=JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    if claims.get("redis_session"):
+        redis_session_operation("delete", user_id, token)
 
 
 
@@ -254,7 +265,7 @@ def finish_password_reset(request: PasswordResetCompletion, db: db_dependency):
 
 # returns jwt token for api authentication
 @router.post('/token', status_code=status.HTTP_200_OK, response_model=Token)
-async def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm = Depends()):
+def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm = Depends()):
 
     # checking user in db
     account = (
@@ -296,16 +307,21 @@ async def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm
 
 
 def issue_session(user, session_version=0):
+    use_redis = bool(os.getenv("REDIS_URL", "").strip())
     payload = {
         "id" : user.id,
+        "jti": uuid4().hex,
+        "redis_session": use_redis,
         "session_version": session_version or 0,
         "email" : user.email,
         "first_name" : user.first_name,
         "last_name" : user.last_name,
-        "exp" : datetime.now(UTC_TIMEZONE) + timedelta(days=JWT_EXPIRATION_DAYS)
+        "exp" : datetime.now(UTC_TIMEZONE) + timedelta(seconds=SESSION_TTL)
     }
 
     jwt_token = jwt.encode(payload, key=JWT_SECRET, algorithm=JWT_ALGORITHM)
+    if use_redis:
+        redis_session_operation("create", user.id, jwt_token)
 
     return {
         "access_token": jwt_token,
@@ -334,7 +350,7 @@ def google_sign_in(request: GoogleCredential, db: db_dependency, tasks: Backgrou
 
     email = claims["email"].lower()
     if db.query(Users.id).filter(Users.email == email).first():
-        raise HTTPException(409, "This email already has a password account. Sign in with your password once, then link Google from My progress.")
+        raise HTTPException(409, "This email already has a password account. Sign in with your password once, then link Google from My profile.")
     if not (email.endswith("@gmail.com") or claims.get("hd")):
         raise HTTPException(400, "Use a Gmail or Google Workspace account, or create an account with email first.")
 
@@ -386,23 +402,21 @@ def link_google(request: GoogleCredential, db: db_dependency, user_id: user_depe
     '/me', status_code=status.HTTP_200_OK
 )
 async def get_user_me(db : db_dependency, user_id: user_dependency):
-    # querying user data
-    user = db.query(Users).filter(Users.id == user_id).first()
+    result = (
+        db.query(Users, GoogleIdentity.user_id)
+        .outerjoin(GoogleIdentity, GoogleIdentity.user_id == Users.id)
+        .filter(Users.id == user_id)
+        .first()
+    )
+    if result is None:
+        raise HTTPException(status_code=401, detail="Sign in to view your profile.")
 
-    if user.last_name is not None:
-        return UserPrivateResponse(
-            id=user.id,
-            first_name=user.first_name,
-            last_name=user.last_name,
-            email=user.email,
-            created_at=user.created_at,
-        )
-    else:
-        return UserPrivateResponse(
-            id=user.id,
-            first_name=user.first_name,
-            email=user.email,
-            created_at=user.created_at,
-        )
-
-
+    user, linked_user_id = result
+    return UserPrivateResponse(
+        id=user.id,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        email=user.email,
+        created_at=user.created_at,
+        google_linked=linked_user_id is not None,
+    )

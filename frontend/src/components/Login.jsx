@@ -5,7 +5,7 @@ import { apiUrl } from "../config/api";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
 
-function Login({ initialEmail = "" }) {
+function Login({ initialEmail = "", onRecover }) {
   const [username, setUsername] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -70,6 +70,7 @@ function Login({ initialEmail = "" }) {
         onChange={(e) => setPassword(e.target.value)}
         autoComplete="current-password"
       />
+      {onRecover && <button type="button" className="botany-auth-recover" onClick={onRecover}>Forgot password?</button>}
       <Button type="submit" className="w-full" loading={loading}>
         Sign in
       </Button>
