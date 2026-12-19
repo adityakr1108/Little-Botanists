@@ -1,6 +1,7 @@
 import os
 from typing import Annotated
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import BackgroundTasks, APIRouter, Depends, status, HTTPException
+from ..customer_email import queue_email
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from ..models import Users
 from ..database import SessionLocal
@@ -162,7 +163,7 @@ user_dependency = Annotated[int, Depends(get_current_user)]
 
 # create a new user
 @router.post('/create', status_code=status.HTTP_201_CREATED)
-async def create_user(db : db_dependency, create_user_request: UserCreationRequest):
+async def create_user(db : db_dependency, create_user_request: UserCreationRequest, tasks: BackgroundTasks):
 
     # check email already used or not
 
@@ -197,6 +198,7 @@ async def create_user(db : db_dependency, create_user_request: UserCreationReque
     # saving user to db
     db.add(user_model)
     db.commit()
+    queue_email(tasks, "welcome", user_model.email)
 
 
     return {

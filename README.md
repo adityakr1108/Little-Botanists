@@ -86,3 +86,10 @@ Built by Aditya Kumar. Model attribution files are included alongside the assets
 ### Optional Redis cache
 
 Set REDIS_URL in the Render backend environment to cache public garden and plant-gallery reads for five minutes. Use the provider’s rediss:// URL if it requires TLS. The API reads from PostgreSQL if Redis is absent or unavailable. Quiz and account requests use PostgreSQL.
+
+
+### Optional Gmail notifications
+
+Use a separate [Google Apps Script project](https://script.google.com/home/projects/create) for Little Botanists and paste [the relay](docs/little-botanists-email.gs) into Code.gs. Set BOTANISTS_PUBLIC_URL to your public storefront URL and BOTANISTS_RELAY_SECRET to a randomly generated 32-byte secret encoded as hex. Deploy as a web app that executes as **Me** and is accessible by **Anyone**, then authorize MailApp. The signed request check limits who can send email through the web app.
+
+In Render, set BOTANISTS_GOOGLE_SCRIPT_URL to the deployed HTTPS URL ending in /exec and BOTANISTS_GOOGLE_SCRIPT_SECRET to the same secret. Deploy the backend and create a new test account, then complete a trail quiz. The Gmail account that deploys the script sends both messages. The backend logs failed sends and does not retry them automatically. Google applies account-level Apps Script email quotas.

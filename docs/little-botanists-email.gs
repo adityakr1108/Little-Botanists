@@ -1,0 +1,161 @@
+function doPost(e) {
+  try {
+    return sendBotanistsEmail(e && e.postData ? e.postData.contents : '');
+  } catch (_) {
+    return botanistsResponse('mail_failed');
+  }
+}
+
+function sendBotanistsEmail(raw) {
+  const properties = PropertiesService.getScriptProperties();
+  const secret = properties.getProperty('BOTANISTS_RELAY_SECRET') || '';
+  const origin = properties.getProperty('BOTANISTS_PUBLIC_URL') || '';
+  if (secret.length < 32 || !/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9\/_#-]*)?$/i.test(origin)) {
+    return botanistsResponse('misconfigured');
+  }
+
+  const envelope = parseBotanistsJSON(raw);
+  if (!envelope || typeof envelope.payload !== 'string' ||
+      typeof envelope.signature !== 'string' || !/^[a-f0-9]{64}$/.test(envelope.signature)) {
+    return botanistsResponse('unauthorized');
+  }
+  const digest = Utilities.computeHmacSha256Signature(envelope.payload, secret, Utilities.Charset.UTF_8);
+  const expected = digest.map(byte => (byte & 255).toString(16).padStart(2, '0')).join('');
+  let difference = 0;
+  for (let i = 0; i < expected.length; i++) {
+    difference |= envelope.signature.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  if (difference !== 0) {
+    return botanistsResponse('unauthorized');
+  }
+
+  const message = parseBotanistsJSON(envelope.payload);
+  const now = Math.floor(Date.now() / 1000);
+  if (!message || typeof message.email !== 'string' || message.email.length > 254 ||
+      !/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(message.email) ||
+      typeof message.nonce !== 'string' || !/^[a-f0-9]{32}$/.test(message.nonce) ||
+      !Number.isInteger(message.issuedAt) || message.issuedAt < now - 300 || message.issuedAt > now + 30) {
+    return botanistsResponse('bad_request');
+  }
+
+  const email = customerEmailContent(message, origin);
+  if (!email) return botanistsResponse('bad_request');
+
+  const issue = rememberBotanistsNonce(properties, message.nonce, message.issuedAt + 300);
+  if (issue) return botanistsResponse(issue);
+  if (MailApp.getRemainingDailyQuota() < 1) return botanistsResponse('mail_quota');
+
+  MailApp.sendEmail({
+    to: message.email,
+    name: 'Little Botanists',
+    subject: email.subject,
+    body: email.body,
+    htmlBody: renderBotanistsEmail(email),
+  });
+  console.info('Little Botanists email sent: ' + message.kind);
+  return botanistsResponse('');
+}
+
+function customerEmailContent(message, site) {
+  if (message.kind === 'welcome') {
+    const description = 'Your Little Botanists account is ready. Explore the gardens, take a trail quiz, and save your results.';
+    return {
+      subject: 'Welcome to Little Botanists',
+      heading: 'Welcome, botanist!',
+      description,
+      action: 'Explore the gardens',
+      actionURL: site,
+      body: description + '\n\n' + site,
+    };
+  }
+  const gardens = {
+    'antioxidant-garden': 'Antioxidant Garden',
+    'aromatic-garden': 'Aromatic Garden',
+    'ancient-garden': 'Ancient Garden',
+    'therapeutic-herbs': 'Therapeutic Herbs',
+  };
+  if (message.kind !== 'quiz' || !Object.prototype.hasOwnProperty.call(gardens, message.garden) ||
+      !Number.isInteger(message.score) || message.score < 0 || message.score > 3) return null;
+
+  const garden = gardens[message.garden];
+  const score = message.score + ' / 3';
+  return {
+    subject: 'Your Little Botanists quiz result',
+    heading: 'Trail quiz complete',
+    description: 'Your result has been saved to your Little Botanists account.',
+    details: [['Garden', garden], ['Score', score]],
+    action: 'Back to Little Botanists',
+    actionURL: site,
+    body: 'Your result has been saved.\n\nGarden: ' + garden + '\nScore: ' + score + '\n\n' + site,
+  };
+}
+
+function renderBotanistsEmail(email) {
+  const escape = value => value.replace(/[&<>"']/g, character =>
+    ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[character]);
+  const details = email.details ? `
+    <table width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #d8e4dc;background:#f2f7f3;border-radius:8px">
+      ${email.details.map(([label, value]) => `
+        <tr>
+          <th scope="row" style="padding:9px 14px;text-align:left;color:#365747;font-size:14px;font-weight:normal">${escape(label)}</th>
+          <td style="padding:9px 14px;text-align:right;color:#142e24;font-size:14px;font-weight:bold">${escape(value)}</td>
+        </tr>`).join('')}
+    </table>` : '';
+
+  return `<div lang="en" style="background:#f8f5e7;padding:24px 12px;color:#142e24;font-family:Arial,Helvetica,sans-serif">
+    <table role="presentation" align="center" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #d8e4dc;border-radius:12px">
+      <tr>
+        <td style="padding:22px 28px;background:#284a33;color:#fffaf0;border-radius:11px 11px 0 0;font-size:18px;font-weight:bold">
+          Little Botanists
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px">
+          <h1 style="margin:0 0 12px;color:#142e24;font:normal 30px/1.2 Georgia,'Times New Roman',serif">${escape(email.heading)}</h1>
+          <p style="margin:0 0 22px;color:#365747;font-size:16px;line-height:1.55">${escape(email.description)}</p>
+          ${details}
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:${details ? '22px' : '0'}">
+            <tr><td style="background:#284a33;border-radius:6px">
+              <a href="${escape(email.actionURL)}" style="display:inline-block;padding:13px 18px;color:#ffffff;font-size:15px;font-weight:bold;line-height:1.2;text-decoration:none">${escape(email.action)}</a>
+            </td></tr>
+          </table>
+          ${email.note ? `<p style="margin:20px 0 0;color:#506458;font-size:14px;line-height:1.5">${escape(email.note)}</p>` : ''}
+        </td>
+      </tr>
+      <tr><td height="5" style="background:#e6bd68;line-height:5px;border-radius:0 0 11px 11px">&nbsp;</td></tr>
+    </table>
+  </div>`;
+}
+
+function rememberBotanistsNonce(properties, nonce, expires) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return 'relay_busy';
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    if (expires < now) return 'bad_request';
+    const property = 'BOTANISTS_USED_NONCES';
+    const stored = JSON.parse(properties.getProperty(property) || '[]');
+    const active = stored.filter(entry => entry[1] >= now);
+    if (active.some(entry => entry[0] === nonce)) return 'duplicate';
+    if (active.length >= 100) return 'relay_busy';
+    active.push([nonce, expires]);
+    properties.setProperty(property, JSON.stringify(active));
+    return '';
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function parseBotanistsJSON(raw) {
+  if (typeof raw !== 'string' || raw.length > 4096) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (_) {
+    return null;
+  }
+}
+
+function botanistsResponse(error) {
+  return ContentService.createTextOutput(JSON.stringify(error ? { ok: false, error } : { ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
