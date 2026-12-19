@@ -107,7 +107,7 @@ export function initializeLearningGarden(container, theme, { signal, onNearby, o
       scene.add(placeModel(makeTrailSpecimen(station), station));
       onModelStatus(station.id, "ready");
     }
-    const children = addGardenChildren(scene, theme.feature, landscape, {
+    const children = addGardenChildren(scene, landscape, {
       releaseMeshes,
       onReady: () => { dirty = true; },
     });

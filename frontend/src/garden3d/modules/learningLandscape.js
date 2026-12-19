@@ -147,6 +147,7 @@ function makeBench(scene, x, z, angle) {
   bench.position.set(x, GROUND, z);
   bench.rotation.y = angle;
   scene.add(bench);
+  return bench;
 }
 
 function addPond(scene, x, z) {
@@ -258,7 +259,7 @@ export function makeLearningLandscape(scene, theme, stops) {
   const trail = pathSurface(scene, theme.path, trailWidth, theme.pathColor);
   const flowerCount = { arch: 128, pond: 100, logs: 41, raised: 57 }[theme.feature];
   addFlowerBorder(scene, trail, theme.palette, theme.feature === "logs" ? 1.6 : 2.7, flowerCount);
-  const scenery = addGardenScenery(scene, theme, trail, GROUND);
+  const scenery = [addGardenScenery(scene, theme, trail, GROUND)];
 
   if (theme.feature !== "logs") {
     const random = noise(126);
@@ -270,8 +271,8 @@ export function makeLearningLandscape(scene, theme, stops) {
       tree(scene, Math.cos(angle) * (24 + random() * 8), Math.sin(angle) * (24 + random() * 8),
         size, canopy, i + 51);
     }
-    makeBench(scene, -11, 11, Math.PI / 2);
-    makeBench(scene, 12, -12, -Math.PI / 2);
+    scenery.push(makeBench(scene, -11, 11, Math.PI / 2));
+    scenery.push(makeBench(scene, 12, -12, -Math.PI / 2));
   }
 
   const stations = stops.map((stop) => {
