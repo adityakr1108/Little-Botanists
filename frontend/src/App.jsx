@@ -9,6 +9,7 @@ import Protected from "./components/Protected";
 import Quizz from "./components/Quizz";
 import LearnerDashboard from "./components/LearnerDashboard";
 import Gallery from "./components/Gallery";
+import PrivacyPolicy from "./components/PrivacyPolicy";
 import { SiteLayout } from "./components/Navbar";
 
 const Garden3DView = lazy(() => import("./components/Garden3DView"));
@@ -26,6 +27,7 @@ export default function App() {
             <Route element={<SiteLayout />}>
               <Route path="main" element={<MainPage />} />
               <Route path="gallery" element={<Gallery />} />
+              <Route path="privacy" element={<PrivacyPolicy />} />
               <Route path="quiz" element={<Protected><Quizz /></Protected>} />
               <Route path="progress" element={<Protected><LearnerDashboard /></Protected>} />
             </Route>

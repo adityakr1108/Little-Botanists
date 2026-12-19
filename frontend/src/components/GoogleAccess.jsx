@@ -35,7 +35,7 @@ function toHex(bytes) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export default function GoogleAccess({ authToken, onSignedIn }) {
+export default function GoogleAccess({ authToken, create = false, onSignedIn }) {
   const buttonRef = useRef(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
@@ -95,7 +95,7 @@ export default function GoogleAccess({ authToken, onSignedIn }) {
             if (!controller.signal.aborted && credential) submitRef.current({ credential, verifier });
           },
         });
-        google.renderButton(container, { theme: "outline", size: "large", text: authToken ? "continue_with" : "signin_with" });
+        google.renderButton(container, { theme: "outline", size: "large", text: authToken ? "continue_with" : create ? "signup_with" : "signin_with" });
       } catch (reason) {
         if (!controller.signal.aborted) setError(reason.message || "Google sign-in is unavailable.");
       }
@@ -106,16 +106,17 @@ export default function GoogleAccess({ authToken, onSignedIn }) {
       controller.abort();
       container?.replaceChildren();
     };
-  }, [authToken]);
+  }, [authToken, create]);
 
   if (!clientId) return null;
   return (
-    <div className="botany-auth-form">
+    <div className={authToken ? "botany-auth-form" : "botany-auth-form botany-auth-google"}>
       {authToken && <h2>Link Google sign-in</h2>}
       <div ref={buttonRef} hidden={linked} />
       {working && <p role="status">Checking your Google sign-in…</p>}
       {linked && <p className="botany-auth-message" role="status">Google sign-in linked.</p>}
       {error && <p className="botany-auth-message" role="alert">{error}</p>}
+      {!authToken && <p className="botany-auth-divider">or use email</p>}
     </div>
   );
 }
