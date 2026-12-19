@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiUrl } from "../config/api";
 import { specimenCatalog, specimenCells } from "../config/siteContent";
+import plantFieldNotes from "../config/plantFieldNotes.json";
+import plantPhotos from "../config/plantPhotos.json";
 import GalleryCard, { kinds } from "./gallery/GalleryCard";
 import SpecimenArt from "./gallery/SpecimenArt";
 
@@ -11,6 +13,22 @@ const typeLabels = [["all", "All plants"], ...Object.entries(kinds)];
 const clean = (value) => String(value ?? "").trim().toLowerCase();
 const key = (value) => clean(value).replace(/[^a-z0-9]+/g, "");
 const featured = [...specimenCatalog].sort((a, b) => (specimenCells[a.id] ?? 99) - (specimenCells[b.id] ?? 99));
+const aliases = new Map([
+  ["fiscusginseng", "ficusginseng"],
+  ["moringadrumsticktree", "moringa"],
+  ["amalakiindiangooseberry", "amlaindiangooseberry"],
+  ["satavari", "shatavari"],
+  ["nagarmothanutgrass", "nagarmotha"],
+  ["fennelseed", "fennel"],
+]);
+const plantKey = (value) => aliases.get(key(value)) ?? key(value);
+const taxonKey = (name) => clean(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const botanicalReferences = {
+  "centella-asiatica": "https://plants.ces.ncsu.edu/plants/centella-asiatica/",
+  "coriandrum-sativum": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:840760-1/general-information",
+  "acorus-calamus": "https://plants.ces.ncsu.edu/plants/acorus-calamus/",
+  "convolvulus-pluricaulis": "https://powo.science.kew.org/taxon/266797-1",
+};
 
 function categorise(type) {
   const value = clean(type);
@@ -21,24 +39,55 @@ function categorise(type) {
 }
 
 function mergePlants(records) {
-  const known = new Set(featured.flatMap((plant) => [key(plant.id), key(plant.name)]));
-  const extras = [];
+  const plants = new Map(featured.map(plant => [plantKey(plant.id), {
+    ...plant,
+    photo: plantPhotos[plant.photoKey ?? (plant.id === "dock-brookmint" ? "mentha-cervina" : "")],
+    photoLabel: plant.id === "dock-brookmint" ? "Brookmint from the mixed planting" : undefined,
+  }]));
   for (const record of records) {
-    const name = clean(record.name);
-    const identifier = key(record.slug || name);
-    if (!identifier || known.has(identifier) || known.has(key(name))) continue;
-    known.add(identifier);
-    known.add(key(name));
-    extras.push({
+    const name = record.name?.trim().replaceAll("_", " ");
+    const identifier = plantKey(record.slug || name);
+    if (!identifier || !name) continue;
+    const existing = plants.get(identifier);
+    const taxon = taxonKey(record.scientific_name);
+    const catalogName = record.scientific_name?.trim().replace(/\)$/, "");
+    const [fact, prompt] = plantFieldNotes[taxon] ?? [];
+    const photo = plantPhotos[taxon];
+    if (existing) {
+      existing.regions = [...new Set([...(existing.regions ?? []), ...(record.region ?? [])])];
+      existing.aliases = [...new Set([...(existing.aliases ?? []), name])];
+      continue;
+    }
+    if (identifier === "triphala") {
+      plants.set(identifier, {
+        id: "record-" + record.id,
+        name,
+        kind: "leaves",
+        type: "Three-fruit blend",
+        fact: "Triphala is a traditional blend of amla, haritaki, and bibhitaki fruits. This photo shows haritaki, one of the three.",
+        photo: plantPhotos["terminalia-chebula"],
+        photoLabel: "Haritaki, one of the three fruits in Triphala",
+        source: "https://mpns.science.kew.org/mpns-portal/drugDetail?drugName=triphala",
+        trails: [],
+      });
+      continue;
+    }
+    plants.set(identifier, {
       id: "record-" + record.id,
-      name: record.name.trim().replaceAll("_", " "),
-      scientific: record.scientific_name?.trim(),
+      name,
+      scientific: photo?.scientific ?? catalogName,
+      aliases: catalogName && photo?.scientific && catalogName !== photo.scientific ? [catalogName] : [],
       kind: categorise(record.plant_type),
+      type: record.plant_type,
       regions: record.region ?? [],
+      fact,
+      prompt,
+      photo,
+      source: botanicalReferences[taxon],
       trails: [],
     });
   }
-  return [...featured, ...extras];
+  return [...plants.values()];
 }
 
 function PlantDetail({ plant, onClose }) {
@@ -57,14 +106,16 @@ function PlantDetail({ plant, onClose }) {
       <div className="botany-dialog-interior">
         <button type="button" className="botany-dialog-close" aria-label="Close plant details"
           onClick={() => dialog.current.close()}>×</button>
-        <div className="botany-dialog-art"><SpecimenArt plant={plant} /></div>
+        <div className="botany-dialog-art" data-photo={Boolean(plant.photo)}>
+          <SpecimenArt plant={plant} detail />
+        </div>
         <div className="botany-dialog-body">
-          <p className="botany-kicker">{kinds[plant.kind]}</p>
+          <p className="botany-kicker">{plant.type ?? kinds[plant.kind]}</p>
           <h2 id="specimen-title">{plant.name}</h2>
           {plant.scientific && <p className="botany-species">{plant.scientific}</p>}
           {plant.fact && <p>{plant.fact}</p>}
           {plant.prompt && <p className="botany-detail-prompt"><strong>Look closely</strong>{plant.prompt}</p>}
-          {!!plant.regions?.length && <p><strong>Found in </strong>{plant.regions.slice(0, 5).join(", ")}</p>}
+          {!!plant.regions?.length && <p><strong>Recorded in </strong>{plant.regions.join(", ")}</p>}
           {!!plant.trails.length && (
             <div className="botany-actions">
               {plant.trails.map((trail) => (
@@ -74,6 +125,14 @@ function PlantDetail({ plant, onClose }) {
                 </Link>
               ))}
             </div>
+          )}
+          {plant.source && <p className="botany-photo-credit"><a href={plant.source} target="_blank" rel="noreferrer">Botanical reference</a></p>}
+          {plant.photo && (
+            <p className="botany-photo-credit">
+              <a href={plant.photo.source} target="_blank" rel="noreferrer">Photo by {plant.photo.author}</a>
+              {" · "}<a href={plant.photo.licenseUrl} target="_blank" rel="noreferrer">{plant.photo.license}</a>
+              {" · Resized for the gallery"}
+            </p>
           )}
         </div>
       </div>
@@ -120,7 +179,7 @@ export default function Gallery() {
 
   const search = clean(query);
   const filtered = mergePlants(records).filter((plant) => (kind === "all" || plant.kind === kind)
-    && (!search || clean(plant.name).includes(search) || clean(plant.scientific).includes(search)));
+    && (!search || [plant.name, plant.scientific, ...(plant.aliases ?? [])].some(value => clean(value).includes(search))));
 
   function openPlant(plant, button) {
     trigger.current = button;

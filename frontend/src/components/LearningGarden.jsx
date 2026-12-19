@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { getApiBaseUrl } from "../config/api";
-import { fetchGardenData } from "../garden3d/initGarden";
 import { initializeLearningGarden } from "../garden3d/modules/learningScene";
 import { useGardenNarration } from "../hooks/useGardenNarration";
 import { observationSources } from "../garden3d/learningGardens";
+import titleImage from "../assets/little-botanists-icon.png";
 import "./LearningGarden.css";
 
 const movement = [
@@ -46,11 +45,9 @@ export default function LearningGarden({ slug, theme }) {
       setPanel((previous) => previous === "notes" ? previous : "plant");
     }
 
-    async function start() {
+    function start() {
       try {
-        const data = await fetchGardenData(slug, getApiBaseUrl(), controller.signal);
-        controller.signal.throwIfAborted();
-        world = initializeLearningGarden(container, data, theme, {
+        world = initializeLearningGarden(container, theme, {
           signal: controller.signal,
           onNearby: findPlant,
           onModelStatus: (id, status) => setModelStatus((current) => ({ ...current, [id]: status })),
@@ -97,7 +94,7 @@ export default function LearningGarden({ slug, theme }) {
           ← <span>All gardens</span>
         </button>
         <div className="learning-title">
-          <p>{theme.title}</p>
+          <p><img src={titleImage} alt="" width="20" height="20" />{theme.title}</p>
           <h1>{theme.topic}</h1>
         </div>
         <div className="learning-tools">

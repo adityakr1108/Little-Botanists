@@ -1,0 +1,474 @@
+{
+  "achillea-millefolium": {
+    "path": "plant-photos/achillea-millefolium.jpg",
+    "scientific": "Achillea millefolium",
+    "author": "prosperosity",
+    "source": "https://www.inaturalist.org/photos/391805083",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "acorus-calamus": {
+    "path": "plant-photos/acorus-calamus.jpg",
+    "scientific": "Acorus calamus",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/200836415",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "adhatoda-vasica": {
+    "path": "plant-photos/adhatoda-vasica.jpg",
+    "scientific": "Justicia adhatoda",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/252899806",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "aegle-marmelos": {
+    "path": "plant-photos/aegle-marmelos.jpg",
+    "scientific": "Aegle marmelos",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/157894474",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "andrographis-paniculata": {
+    "path": "plant-photos/andrographis-paniculata.jpg",
+    "scientific": "Andrographis paniculata",
+    "author": "pbsg",
+    "source": "https://www.inaturalist.org/photos/249339890",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "aquilaria-malaccensis": {
+    "path": "plant-photos/aquilaria-malaccensis.jpg",
+    "scientific": "Aquilaria malaccensis",
+    "author": "Adam Kamal",
+    "source": "https://www.inaturalist.org/photos/526954864",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "artemisia-vulgaris": {
+    "path": "plant-photos/artemisia-vulgaris.jpg",
+    "scientific": "Artemisia vulgaris",
+    "author": "Sandy Wolkenberg",
+    "source": "https://www.inaturalist.org/photos/54094268",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "asparagus-racemosus": {
+    "path": "plant-photos/asparagus-racemosus.jpg",
+    "scientific": "Asparagus racemosus",
+    "author": "Shikha Sreenivas",
+    "source": "https://www.inaturalist.org/photos/681352042",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "bacopa-monnieri": {
+    "path": "plant-photos/bacopa-monnieri.jpg",
+    "scientific": "Bacopa monnieri",
+    "author": "Douglas Goldman",
+    "source": "https://www.inaturalist.org/photos/592597313",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "bauhinia-variegata": {
+    "path": "plant-photos/bauhinia-variegata.jpg",
+    "scientific": "Bauhinia variegata",
+    "author": "Dinesh Valke",
+    "source": "https://www.inaturalist.org/photos/232500370",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "boerhavia-diffusa": {
+    "path": "plant-photos/boerhavia-diffusa.jpg",
+    "scientific": "Boerhavia diffusa",
+    "author": "Norman Douglas",
+    "source": "https://www.inaturalist.org/photos/324139112",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "bryophyllum-pinnatum": {
+    "path": "plant-photos/bryophyllum-pinnatum.jpg",
+    "scientific": "Kalanchoe pinnata",
+    "author": "velodrome",
+    "source": "https://www.inaturalist.org/photos/463743450",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "butea-monosperma": {
+    "path": "plant-photos/butea-monosperma.jpg",
+    "scientific": "Butea monosperma",
+    "author": "Swarochi Tathagath",
+    "source": "https://www.inaturalist.org/photos/115044702",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "centella-asiatica": {
+    "path": "plant-photos/centella-asiatica.jpg",
+    "scientific": "Centella asiatica",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/726803046",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "chlorophytum-borivilianum": {
+    "path": "plant-photos/chlorophytum-borivilianum.jpg",
+    "scientific": "Chlorophytum borivilianum",
+    "author": "Dinesh Valke",
+    "source": "https://www.inaturalist.org/photos/127649265",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "cinnamomum-verum": {
+    "path": "plant-photos/cinnamomum-verum.jpg",
+    "scientific": "Cinnamomum verum",
+    "author": "Sayee Girdhari",
+    "source": "https://www.inaturalist.org/photos/363996040",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "commiphora-wightii": {
+    "path": "plant-photos/commiphora-wightii.jpg",
+    "scientific": "Commiphora wightii",
+    "author": "Malaika Mathew Chawla",
+    "source": "https://www.inaturalist.org/photos/448775438",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "convolvulus-pluricaulis": {
+    "path": "plant-photos/convolvulus-pluricaulis.jpg",
+    "scientific": "Convolvulus prostratus",
+    "author": "Krzysztof Ziarnek, Kenraiz",
+    "source": "https://commons.wikimedia.org/wiki/File:Convolvulus_prostratus_kz01.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "coriandrum-sativum": {
+    "path": "plant-photos/coriandrum-sativum.jpg",
+    "scientific": "Coriandrum sativum",
+    "author": "zebedeugalinha",
+    "source": "https://www.inaturalist.org/photos/542330889",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "curcuma-amada": {
+    "path": "plant-photos/curcuma-amada.jpg",
+    "scientific": "Curcuma amada",
+    "author": "Bodhisattwa",
+    "source": "https://www.inaturalist.org/photos/127159606",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "curcuma-longa": {
+    "path": "plant-photos/curcuma-longa.jpg",
+    "scientific": "Curcuma longa",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/215414225",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "cyperus-rotundus": {
+    "path": "plant-photos/cyperus-rotundus.jpg",
+    "scientific": "Cyperus rotundus",
+    "author": "chiuluan",
+    "source": "https://www.inaturalist.org/photos/150247857",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "eclipta-prostrata": {
+    "path": "plant-photos/eclipta-prostrata.jpg",
+    "scientific": "Eclipta prostrata",
+    "author": "Lucas Christofides",
+    "source": "https://www.inaturalist.org/photos/457220658",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "embelia-ribes": {
+    "path": "plant-photos/embelia-ribes.jpg",
+    "scientific": "Embelia ribes",
+    "author": "Toby Y",
+    "source": "https://www.inaturalist.org/photos/112597392",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "ferula-assa-foetida": {
+    "path": "plant-photos/ferula-assa-foetida.jpg",
+    "scientific": "Ferula assa-foetida",
+    "author": "kirinzi",
+    "source": "https://www.inaturalist.org/photos/501335080",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "foeniculum-vulgare": {
+    "path": "plant-photos/foeniculum-vulgare.jpg",
+    "scientific": "Foeniculum vulgare",
+    "author": "zebedeugalinha",
+    "source": "https://www.inaturalist.org/photos/728691608",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "hemidesmus-indicus": {
+    "path": "plant-photos/hemidesmus-indicus.jpg",
+    "scientific": "Hemidesmus indicus",
+    "author": "Ravuri Krishna Chaitanya",
+    "source": "https://www.inaturalist.org/photos/538854148",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "mentha-cervina": {
+    "path": "plant-photos/mentha-cervina.jpg",
+    "scientific": "Mentha cervina",
+    "author": "Franck Cabot",
+    "source": "https://www.inaturalist.org/photos/434670393",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "mimusops-eleng": {
+    "path": "plant-photos/mimusops-eleng.jpg",
+    "scientific": "Mimusops elengi",
+    "author": "Rohit Naniwadekar",
+    "source": "https://www.inaturalist.org/photos/45319669",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "momordica-charantia": {
+    "path": "plant-photos/momordica-charantia.jpg",
+    "scientific": "Momordica charantia",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/228775205",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "morinda-citrifolia": {
+    "path": "plant-photos/morinda-citrifolia.jpg",
+    "scientific": "Morinda citrifolia",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/105341351",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "mucuna-pruriens": {
+    "path": "plant-photos/mucuna-pruriens.jpg",
+    "scientific": "Mucuna pruriens",
+    "author": "Dinesh Valke",
+    "source": "https://www.inaturalist.org/photos/181294515",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "murraya-koenigii": {
+    "path": "plant-photos/murraya-koenigii.jpg",
+    "scientific": "Bergera koenigii",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/272236848",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "nigella-sativa": {
+    "path": "plant-photos/nigella-sativa.jpg",
+    "scientific": "Nigella sativa",
+    "author": "Patrick Hacker",
+    "source": "https://www.inaturalist.org/photos/403018421",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pandanus-amaryllifolius": {
+    "path": "plant-photos/pandanus-amaryllifolius.jpg",
+    "scientific": "Pandanus amaryllifolius",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/279673144",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "phyllanthus-emblica": {
+    "path": "plant-photos/phyllanthus-emblica.jpg",
+    "scientific": "Phyllanthus emblica",
+    "author": "rajesh rocky",
+    "source": "https://www.inaturalist.org/photos/718031117",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "phyllanthus-niruri": {
+    "path": "plant-photos/phyllanthus-niruri.jpg",
+    "scientific": "Phyllanthus niruri",
+    "author": "William G. Borges",
+    "source": "https://www.inaturalist.org/photos/336249562",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pimpinella-anisum": {
+    "path": "plant-photos/pimpinella-anisum.jpg",
+    "scientific": "Pimpinella anisum",
+    "author": "Gianluca Congi🪶🦆🌲",
+    "source": "https://www.inaturalist.org/photos/555916942",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "piper-longum": {
+    "path": "plant-photos/piper-longum.jpg",
+    "scientific": "Piper longum",
+    "author": "Surabhi Srivastava",
+    "source": "https://www.inaturalist.org/photos/283311958",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "plantago-ovata": {
+    "path": "plant-photos/plantago-ovata.jpg",
+    "scientific": "Plantago ovata",
+    "author": "Ian Z McFaul",
+    "source": "https://www.inaturalist.org/photos/193156551",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "plumbago-zeylanica": {
+    "path": "plant-photos/plumbago-zeylanica.jpg",
+    "scientific": "Plumbago zeylanica",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/448286324",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "psoralea-corylifolia": {
+    "path": "plant-photos/psoralea-corylifolia.jpg",
+    "scientific": "Cullen corylifolium",
+    "author": "Aadi Kulkarni",
+    "source": "https://www.inaturalist.org/photos/556375280",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pterocarpus-marsupium": {
+    "path": "plant-photos/pterocarpus-marsupium.jpg",
+    "scientific": "Pterocarpus marsupium",
+    "author": "Jyotsna Nag",
+    "source": "https://www.inaturalist.org/photos/502343054",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "rauvolfia-serpentina": {
+    "path": "plant-photos/rauvolfia-serpentina.jpg",
+    "scientific": "Rauvolfia serpentina",
+    "author": "renjus box",
+    "source": "https://www.inaturalist.org/photos/328402674",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "rubia-cordifolia": {
+    "path": "plant-photos/rubia-cordifolia.jpg",
+    "scientific": "Rubia cordifolia",
+    "author": "Dmitriy Bochkov",
+    "source": "https://www.inaturalist.org/photos/634142220",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "saraca-asoca": {
+    "path": "plant-photos/saraca-asoca.jpg",
+    "scientific": "Saraca asoca",
+    "author": "HM Emon",
+    "source": "https://www.inaturalist.org/photos/717068425",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "syzygium-cumini": {
+    "path": "plant-photos/syzygium-cumini.jpg",
+    "scientific": "Syzygium cumini",
+    "author": "Ben Machado",
+    "source": "https://www.inaturalist.org/photos/112971824",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "terminalia-arjuna": {
+    "path": "plant-photos/terminalia-arjuna.jpg",
+    "scientific": "Terminalia arjuna",
+    "author": "Aadi Kulkarni",
+    "source": "https://www.inaturalist.org/photos/623500646",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "terminalia-chebula": {
+    "path": "plant-photos/terminalia-chebula.jpg",
+    "scientific": "Terminalia chebula",
+    "author": "Dinesh Valke",
+    "source": "https://www.inaturalist.org/photos/236757944",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "thymus-vulgaris": {
+    "path": "plant-photos/thymus-vulgaris.jpg",
+    "scientific": "Thymus vulgaris",
+    "author": "Ryan McMinds",
+    "source": "https://www.inaturalist.org/photos/61200716",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "tinospora-cordifolia": {
+    "path": "plant-photos/tinospora-cordifolia.jpg",
+    "scientific": "Tinospora cordifolia",
+    "author": "Ram Dayal Vaishnav",
+    "source": "https://www.inaturalist.org/photos/464112135",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "trachyspermum-ammi": {
+    "path": "plant-photos/trachyspermum-ammi.jpg",
+    "scientific": "Trachyspermum ammi",
+    "author": "Terry Instone",
+    "source": "https://www.inaturalist.org/photos/543374303",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "tribulus-terrestris": {
+    "path": "plant-photos/tribulus-terrestris.jpg",
+    "scientific": "Tribulus terrestris",
+    "author": "pavlaki1968",
+    "source": "https://www.inaturalist.org/photos/165615896",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "trigonella-foenum-graecum": {
+    "path": "plant-photos/trigonella-foenum-graecum.jpg",
+    "scientific": "Trigonella foenum-graecum",
+    "author": "Eleftherios Katsillis",
+    "source": "https://www.inaturalist.org/photos/628571601",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "valeriana-officinalis": {
+    "path": "plant-photos/valeriana-officinalis.jpg",
+    "scientific": "Valeriana officinalis",
+    "author": "no rights reserved",
+    "source": "https://www.inaturalist.org/photos/137057877",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "vernonia-amygdalina": {
+    "path": "plant-photos/vernonia-amygdalina.jpg",
+    "scientific": "Gymnanthemum amygdalinum",
+    "author": "Tony Eales",
+    "source": "https://www.inaturalist.org/photos/296974447",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "vitex-negundo": {
+    "path": "plant-photos/vitex-negundo.jpg",
+    "scientific": "Vitex negundo",
+    "author": "Sandy Wolkenberg",
+    "source": "https://www.inaturalist.org/photos/45777933",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "withania-somnifera": {
+    "path": "plant-photos/withania-somnifera.jpg",
+    "scientific": "Withania somnifera",
+    "author": "Andrew Hankey",
+    "source": "https://www.inaturalist.org/photos/273104609",
+    "license": "CC BY SA",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "zingiber-officinale": {
+    "path": "plant-photos/zingiber-officinale.jpg",
+    "scientific": "Zingiber officinale",
+    "author": "white_cheeked_barbet",
+    "source": "https://www.inaturalist.org/photos/561871781",
+    "license": "CC BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+}

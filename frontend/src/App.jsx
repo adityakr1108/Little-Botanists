@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import Applayout from "./ui/Applayout";
 import PageNotFound from "./components/PageNotFound";
@@ -6,9 +7,11 @@ import MainPage from "./ui/MainPage";
 import { AuthProvider } from "./ui/AuthProvider";
 import Protected from "./components/Protected";
 import Quizz from "./components/Quizz";
-import Garden3DView from "./components/Garden3DView";
+import LearnerDashboard from "./components/LearnerDashboard";
 import Gallery from "./components/Gallery";
 import { SiteLayout } from "./components/Navbar";
+
+const Garden3DView = lazy(() => import("./components/Garden3DView"));
 
 const Router = import.meta.env.MODE === "github-pages" ? HashRouter : BrowserRouter;
 
@@ -24,8 +27,9 @@ export default function App() {
               <Route path="main" element={<MainPage />} />
               <Route path="gallery" element={<Gallery />} />
               <Route path="quiz" element={<Protected><Quizz /></Protected>} />
+              <Route path="progress" element={<Protected><LearnerDashboard /></Protected>} />
             </Route>
-            <Route path="garden/:slug" element={<Garden3DView />} />
+            <Route path="garden/:slug" element={<Suspense fallback={<p className="botany-notice" role="status">Opening the garden…</p>}><Garden3DView /></Suspense>} />
             <Route path="*" element={<PageNotFound />} />
           </Route>
         </Routes>
