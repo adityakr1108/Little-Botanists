@@ -31,8 +31,8 @@ const followups = {
   "therapeutic-herbs": [
     question("What can you spot along a tulsi stem?", ["A row of cones", "Pairs of leaves", "Floating pads"], 1,
       "Look for pairs of tulsi leaves on opposite sides of the stem."),
-    question("Which pair has the most different leaf shapes?", ["Aloe and rosemary", "Two rosemary sprigs", "Two aloe leaves"], 0,
-      "Aloe has thick leaves, while rosemary’s leaves are narrow.", ["aloe-vera", "Aloe"]),
+    question("Which pair has the most different leaf shapes?", ["Aloe and ginger", "Two ginger leaves", "Two aloe leaves"], 0,
+      "Aloe has thick leaves, while ginger has long, thin leaves along its stems.", ["aloe-vera", "Aloe"]),
   ],
 };
 
@@ -88,6 +88,7 @@ function QuizRound({ trail, changeTrail }) {
         <div className="botany-actions">
           <button type="button" className="botany-button primary" onClick={restart} disabled={saveStatus === "saving"}>Try again</button>
           <button type="button" className="botany-button quiet" onClick={changeTrail}>Choose another quiz</button>
+          {saveStatus === "saved" && <Link className="botany-button quiet" to="/progress">My progress</Link>}
           <Link className="botany-button quiet" to={"/garden/" + trail.slug}>Visit the trail ↗</Link>
         </div>
       </section>

@@ -9,6 +9,7 @@ import { makeLearningLandscape, orientToward } from "./learningLandscape.js";
 import { setupVR } from "./VRSupport.js";
 
 import { batchGardenMeshes } from "./batchGardenMeshes.js";
+import { makeTrailSpecimen } from "./trailSpecimens.js";
 
 const PIXEL_BUDGET = 460_000;
 
@@ -52,25 +53,7 @@ function placeModel(model, station) {
   return group;
 }
 
-function chooseStops(theme, gardenData) {
-  const known = new Set(theme.stops.map((stop) => stop.id));
-  const extras = gardenData.plants.filter((plant) => !known.has(plant.model));
-  return [...theme.stops, ...extras.map((plant, index) => ({
-    id: "garden-plant-" + index,
-    model: plant.model,
-    name: (plant.data?.name ?? plant.model).replaceAll("_", " "),
-    scientific: plant.data?.scientific_name ?? "",
-    fact: "Look closely at this plant’s leaves, stems, and shape.",
-    prompt: "Which other plant in the garden looks most like this one?",
-    kind: "leaves",
-    height: 2.3,
-    x: Math.max(-18, Math.min(18, plant.x)),
-    z: Math.max(-18, Math.min(17, plant.z)),
-    number: theme.stops.length + index + 1,
-  }))];
-}
-
-export function initializeLearningGarden(container, gardenData, theme, { signal, onNearby, onModelStatus }) {
+export function initializeLearningGarden(container, theme, { signal, onNearby, onModelStatus }) {
   signal.throwIfAborted();
   const { scene, camera, controls, renderer, cleanup: cleanupScene } = setupScene(container);
   const cleanups = [];
@@ -117,7 +100,11 @@ export function initializeLearningGarden(container, gardenData, theme, { signal,
 
     const canvas = renderer.domElement;
     canvas.setAttribute("aria-label", theme.topic + " interactive garden");
-    const { stations, walls } = makeLearningLandscape(scene, theme, chooseStops(theme, gardenData));
+    const { stations, walls } = makeLearningLandscape(scene, theme, theme.stops);
+    for (const station of stations.filter(({ form }) => form)) {
+      scene.add(placeModel(makeTrailSpecimen(station), station));
+      onModelStatus(station.id, "ready");
+    }
     batchGardenMeshes(scene);
 
     cleanups.push(setupEventListeners(controls, camera, canvas));
@@ -191,17 +178,15 @@ export function initializeLearningGarden(container, gardenData, theme, { signal,
     });
 
     const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const queue = [...stations];
+    const queue = stations.filter(({ form }) => !form);
     const distance = (station) => Math.hypot(camera.position.x - station.x, camera.position.z - station.z);
     function loadNext() {
       if (!active || signal.aborted || !queue.length) return;
 
       queue.sort((a, b) => distance(a) - distance(b));
       const station = queue.shift();
-      const model = station.model ?? station.id;
-      const directory = model === "dock-brookmint" ? "dock_brookmint" : model;
-      const filename = station.model ? "scene.gltf" : "trail.glb";
-      gltf.loadAsync(assetUrl("models/" + encodeURIComponent(directory) + "/" + filename)).then(({ scene: plant }) => {
+      const directory = station.id === "dock-brookmint" ? "dock_brookmint" : station.id;
+      gltf.loadAsync(assetUrl("models/" + encodeURIComponent(directory) + "/trail.glb")).then(({ scene: plant }) => {
         if (!active || signal.aborted) {
           releaseMeshes(plant);
           return;

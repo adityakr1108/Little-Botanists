@@ -1,3 +1,5 @@
+import fieldNotes from "../config/plantFieldNotes.json";
+
 export const observationSources = [
   ["NC State Extension · Lotus", "https://plants.ces.ncsu.edu/plants/nelumbo-nucifera/common-name/water-lotus/"],
   ["NC State Extension · Coneflower", "https://plants.ces.ncsu.edu/plants/echinacea-purpurea/common-name/coneflower/"],
@@ -27,15 +29,41 @@ const plants = {
   willow: ["Willow", "Salix", "Look for branches that bend or hang. The shape made by the branches and leaves is called the tree’s outline.", "Draw the outline in the air with your finger.", "tree", 5.0],
   hawthorn: ["Hawthorn", "Crataegus", "Look at the way smaller branches grow out of larger ones.", "Find a fork where a branch splits into two.", "tree", 4.3],
   african_olive: ["African olive", "Olea", "Look at the trunk, branches, and leafy top. These are parts you can spot on many trees.", "Compare its shape with the willow. Which crown looks wider?", "tree", 5.2],
-  pine: ["Pine", "Pinus", "Pines have needle-shaped leaves. Look how different a needle is from a broad leaf.", "Compare the pine’s needles with the pothos’s leaves.", "tree", 5.1],
+  pine: ["Pine", "Pinus", "Pines have needle-shaped leaves. Look how different a needle is from a broad leaf.", "Compare the pine’s needles with the neem’s leaflets.", "tree", 5.1],
   "aloe-vera": ["Aloe", "Aloe vera", "Aloe has thick, fleshy leaves that store water. The leaves grow out from the middle.", "Look down toward the base. Where do the leaves start?", "leaves", 2.8],
   "dock-brookmint": ["Dock and brookmint", "", "This mixed planting has more than one kind of leaf. Botanists can use leaf shape to tell plants apart.", "Find two leaves with different shapes.", "leaves", 2.3],
+};
+
+const newPlants = {
+  turmeric: ["Turmeric", "Curcuma longa", "leaves", 2.8, "canes", "#d887a9"],
+  "amla-indian-gooseberry": ["Amla", "Phyllanthus emblica", "tree", 4.7, "compound", "#b5c849"],
+  coriander: ["Coriander", "Coriandrum sativum", "leaves", 2.1, "umbel", "#fff8ed"],
+  fennel: ["Fennel", "Foeniculum vulgare", "leaves", 3, "umbel", "#f2d63b"],
+  anise: ["Anise", "Pimpinella anisum", "leaves", 2.2, "umbel", "#e3e8c8"],
+  "kalonji-black-cumin": ["Kalonji", "Nigella sativa", "flower", 2.2, "bloom", "#c6dbfe"],
+  "bael-wood-apple": ["Bael", "Aegle marmelos", "tree", 4.6, "trifoliate", "#9ea84b"],
+  arjuna: ["Arjuna", "Terminalia arjuna", "tree", 5.6, "canopy", "#88795b"],
+  jamun: ["Jamun", "Syzygium cumini", "tree", 4.8, "canopy", "#4b305a"],
+  palash: ["Palash", "Butea monosperma", "tree", 4.5, "trifoliate", "#f47720"],
+  bakul: ["Bakul", "Mimusops elengi", "tree", 4.1, "canopy", "#fff3cd", "mimusops-eleng"],
+  "ginger-root": ["Ginger", "Zingiber officinale", "leaves", 2.7, "canes", "#ead188"],
+  brahmi: ["Brahmi", "Bacopa monnieri", "leaves", 1.05, "creeper", "#fff8f1"],
+  "mandukaparni-gotu-kola": ["Gotu kola", "Centella asiatica", "leaves", 1.3, "round", null],
+  chitrak: ["Chitrak", "Plumbago zeylanica", "flower", 2.3, "bloom", "#fff6df"],
+  psyllium: ["Psyllium", "Plantago ovata", "leaves", 1.8, "spike", "#9d9860"],
+  yarrow: ["Yarrow", "Achillea millefolium", "flower", 2.3, "umbel", "#fff5dc"],
+  ashwagandha: ["Ashwagandha", "Withania somnifera", "leaves", 2.5, "berries", "#e0502c"],
 };
 
 function makeGarden(details) {
   return {
     ...details,
     stops: details.layout.map(([id, x, z], index) => {
+      if (Object.hasOwn(newPlants, id)) {
+        const [name, scientific, kind, height, form, color, photoKey = scientific.toLowerCase().replaceAll(" ", "-")] = newPlants[id];
+        const [fact, prompt] = fieldNotes[photoKey];
+        return { id, name, scientific, fact, prompt, kind, height, form, color, photoKey, x, z, number: index + 1 };
+      }
       const [name, scientific, fact, prompt, kind, height, color] = plants[id];
       return { id, name, scientific, fact, prompt, kind, height, color, x, z, number: index + 1 };
     }),
@@ -54,7 +82,7 @@ export const learningGardens = {
     view: { from: [0, -.08, 13.2], toward: [0, -1.8, .9] },
     path: [[0, 19], [0, 10], [0, 1], [-2.6, -5], [-2.5, -12], [0, -19]],
     feature: "arch",
-    layout: [["hibiscus", -5, 10], ["ficus_bonsai", 6, 9], ["dandelion", -8, 2], ["cactus", 6, 1], ["echinacea", -7, -7], ["moringa", 9, -7], ["ficus_ginseng", -7, -15], ["pothos", 8, -16]],
+    layout: [["hibiscus", -5, 10], ["ficus_bonsai", 6, 9], ["dandelion", -8, 2], ["cactus", 6, 1], ["echinacea", -7, -7], ["moringa", 9, -7], ["ficus_ginseng", -7, -15], ["pothos", 8, -16], ["turmeric", -12, -19], ["amla-indian-gooseberry", 12, -19]],
     quiz: { question: "Which plant has spines instead of ordinary leaves?", choices: ["Pothos", "Cactus", "Dandelion"], answer: 1, explanation: "Many cacti have spines. Pothos has broad leaves, and dandelion makes a bright flower head." },
   }),
   "aromatic-garden": makeGarden({
@@ -68,7 +96,7 @@ export const learningGardens = {
     view: { from: [.5, -.08, 13.4], toward: [5.8, -1.85, -.1] },
     path: [[0, 19], [0, 11], [2.3, 4], [1.1, -3], [-3.2, -10], [-1, -18]],
     feature: "pond",
-    layout: [["jasmine", -5, 10], ["lavender", 6, 10], ["orchid", -5, 1], ["lotus", 8, 0], ["rhubarb", -9, -7], ["rosemary", 6, -8], ["echinacea", -8, -15], ["tulsi", 6, -16]],
+    layout: [["jasmine", -5, 10], ["lavender", 6, 10], ["orchid", -5, 1], ["lotus", 8, 0], ["rhubarb", -9, -7], ["rosemary", 6, -8], ["coriander", -8, -15], ["fennel", 6, -16], ["anise", -13, -18], ["kalonji-black-cumin", 12, -19]],
     quiz: { question: "Which plant did you find in the pond?", choices: ["Orchid", "Lavender", "Lotus"], answer: 2, explanation: "Lotus grows in water. Its broad leaves and flowers can rise above the surface." },
   }),
   "ancient-garden": makeGarden({
@@ -82,7 +110,7 @@ export const learningGardens = {
     view: { from: [.15, -.12, 12.6], toward: [-1.4, -1.62, -1] },
     path: [[0, 19], [0, 11], [-2.9, 4], [1.8, -2], [3.1, -9], [-1.1, -18]],
     feature: "logs",
-    layout: [["neem", -6, 9], ["dandelion", 5, 10], ["pothos", -8, 2], ["hawthorn", 6, 0], ["willow", -7, -7], ["pine", 9, -8], ["echinacea", -7, -15], ["african_olive", 8, -16]],
+    layout: [["neem", -6, 9], ["bael-wood-apple", 5, 10], ["arjuna", -8, 2], ["hawthorn", 6, 0], ["willow", -7, -7], ["pine", 9, -8], ["jamun", -7, -15], ["african_olive", 8, -16], ["palash", -13, -18], ["bakul", 13, -19]],
     quiz: { question: "Which tree has needle-shaped leaves?", choices: ["Pine", "Neem", "Willow"], answer: 0, explanation: "Pine needles are leaves. Their long, narrow shape is easy to compare with a broad leaf." },
   }),
   "therapeutic-herbs": makeGarden({
@@ -96,7 +124,7 @@ export const learningGardens = {
     view: { from: [0, -.08, 13.2], toward: [0, -1.5, -1.1] },
     path: [[0, 19], [0, 10], [0, 4], [0, -3], [0, -10], [0, -19]],
     feature: "raised",
-    layout: [["tulsi", -5, 10], ["aloe-vera", 6, 10], ["dandelion", -6, 2], ["echinacea", 7, 2], ["dock-brookmint", -7, -6], ["rosemary", 6, -6], ["lavender", -7, -15], ["hibiscus", 7, -15]],
+    layout: [["tulsi", -5, 10], ["aloe-vera", 6, 10], ["brahmi", -6, 2], ["mandukaparni-gotu-kola", 7, 2], ["dock-brookmint", -7, -6], ["ginger-root", 6, -6], ["chitrak", -7, -15], ["psyllium", 7, -15], ["yarrow", -12, -19], ["ashwagandha", 12, -19]],
     quiz: { question: "Which plant has thick leaves that store water?", choices: ["Lavender", "Rosemary", "Aloe"], answer: 2, explanation: "Aloe stores water in its thick leaves. Rosemary and lavender have much thinner leaves." },
   }),
 };

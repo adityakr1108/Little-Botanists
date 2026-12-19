@@ -19,14 +19,11 @@
 .botany-header { border-bottom: 1px solid var(--line); background: #fffdf6; }
 .botany-nav-row { display: grid; grid-template-columns: 1fr auto 1fr; min-height: 76px; gap: 22px; align-items: center; }
 .botany-brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; width: fit-content; font: 700 23px/1 var(--heading); letter-spacing: -0.055em; white-space: nowrap; }
-.botany-mark { position: relative; display: inline-block; width: 37px; height: 37px; flex: 0 0 37px; border-radius: 13px; background: #dce7bd; }
-.botany-mark i { position: absolute; width: 14px; height: 8px; background: #45733f; border-radius: 100% 0 100% 0; }
-.botany-mark i:nth-child(1) { left: 7px; top: 13px; transform: rotate(57deg); }
-.botany-mark i:nth-child(2) { left: 17px; top: 9px; transform: rotate(-19deg); }
-.botany-mark i:nth-child(3) { left: 16px; top: 15px; width: 2px; height: 16px; border-radius: 3px; transform: rotate(13deg); }
+.botany-mark { display: block; width: 37px; height: 37px; flex: 0 0 37px; }
 .botany-nav-row nav { display: flex; align-items: center; gap: 5px; color: var(--muted); font-weight: 750; }
 .botany-nav-row nav a { padding: 9px 14px; border-radius: 9px; white-space: nowrap; }
 .botany-nav-row nav a:hover, .botany-nav-row nav a[aria-current=page] { background: #e8eedc; color: var(--ink); }
+.botany-sign-in { justify-self: end; min-width: 80px; }
 .botany-account { position: relative; justify-self: end; font-size: 14px; }
 .botany-account summary { display: flex; align-items: center; gap: 8px; padding: 4px 9px 4px 4px; border: 1px solid var(--line); border-radius: 24px; list-style: none; cursor: pointer; }
 .botany-account summary::-webkit-details-marker { display: none; }
@@ -35,8 +32,8 @@
 .botany-account button { position: absolute; min-width: 104px; top: 48px; right: 0; z-index: 2; padding: 10px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 14px #1e322214; }
 .botany-footer { margin-top: 55px; border-top: 1px solid var(--line); padding: 24px 0 34px; }
 
-.botany-home { padding-top: 27px; }
-.botany-hero { min-height: 445px; display: grid; grid-template-columns: 0.91fr 1.09fr; gap: 10px; padding: 10px; border-radius: 29px; background: #ecf0df; }
+.botany-home { padding-top: clamp(16px, 3vw, 38px); }
+.botany-hero { min-height: 445px; display: grid; grid-template-columns: 0.96fr 1.04fr; gap: 10px; padding: 10px; border: 1px solid #dce3d0; border-radius: 24px; background: #edf1e3; }
 .botany-hero-copy { display: flex; justify-content: center; flex-direction: column; align-items: start; padding: 34px clamp(22px, 4vw, 62px); }
 .botany-kicker { display: flex; align-items: center; gap: 8px; color: #4b6547; font-size: 12px; letter-spacing: .11em; text-transform: uppercase; font-weight: 800; }
 .botany-kicker > span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #789748; }
@@ -58,8 +55,7 @@
 .botany-hero-photo { position: relative; min-height: 365px; border-radius: 22px; overflow: hidden; background: #345034; }
 .botany-hero-photo img, .botany-auth-photo img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
 .botany-hero-photo img { object-position: 53% center; }
-.botany-hero-photo figcaption { position: absolute; bottom: 16px; left: 17px; padding: 8px 11px; border-radius: 9px; background: #fffaf0; color: #284534; font-size: 13px; font-weight: 800; }
-.botany-hero-photo figcaption span { color: #728239; margin-right: 5px; }
+
 .botany-gardens { padding-top: 32px; }
 .botany-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px; margin-bottom: 18px; }
 .botany-section-heading h2, .botany-home-quiz h2 { font-size: clamp(30px, 3.3vw, 48px); letter-spacing: -.06em; line-height: 1.05; }
@@ -78,7 +74,8 @@
 .botany-trail-copy :is(h2,h3) { margin: 4px 0 6px; font-size: clamp(19px, 2vw, 27px); line-height: 1.13; letter-spacing: -.037em; }
 .botany-trail-copy > div { font-size: 13px; line-height: 1.42; color: var(--muted); }
 .botany-home-quiz { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 13px; margin-top: 28px; border-radius: 18px; background: #31543a; padding: 19px 24px; color: #f3f5dd; }
-.botany-home-quiz :is(.botany-kicker,h2) { color: inherit; }
+.botany-home-quiz h2 { color: inherit; }
+.botany-home-quiz p { margin-top: 5px; font-size: 14px; }
 .botany-home-quiz h2 { margin-top: 2px; font-size: clamp(26px, 3vw, 39px); }
 
 .botany-page-intro { margin: 38px 0 23px; }
@@ -102,6 +99,7 @@
 .botany-specimen-button { width: 100%; height: 100%; display: flex; flex-direction: column; text-align: left; }
 .botany-specimen-button:focus-visible { outline-offset: -4px !important; }
 .botany-specimen-cover { position: relative; width: 100%; display: grid; place-items: center; justify-items: center; height: clamp(130px, 15vw, 196px); background: var(--specimen-color); }
+.botany-specimen-cover .botany-specimen-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .botany-atlas { mask-image: radial-gradient(ellipse at center, black 61%, transparent 76%); display: block; width: min(100%, 177px); aspect-ratio: 1; background-size: 400% 300%; background-repeat: no-repeat; mix-blend-mode: multiply; }
 .botany-specimen-arrow { position: absolute; top: 9px; right: 9px; background: #fffdf6; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
 .botany-specimen-meta { padding: 10px 13px 14px; }
@@ -123,6 +121,10 @@
 .botany-dialog-close { position: absolute; z-index: 1; right: 12px; top: 11px; min-width: 40px; height: 40px; border-radius: 50%; background: #eaf0dd; font-size: 25px; line-height: 1; }
 .botany-dialog-art { min-height: 220px; display: grid; place-items: center; background: #f3edde; }
 .botany-dialog-art .botany-atlas { width: min(88%, 200px); }
+.botany-dialog-art[data-photo=true] { padding: 12px; background: #eaf0df; }
+.botany-dialog-art .botany-specimen-photo { width: 100%; max-height: min(48vh, 360px); object-fit: contain; border-radius: 12px; }
+.botany-photo-credit { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.botany-photo-credit a { text-decoration: underline; text-underline-offset: 2px; }
 .botany-dialog-body { padding: 34px 22px 24px; }
 .botany-dialog-body h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: -.05em; margin: 3px 0 5px; }
 .botany-dialog-body > p:not(.botany-kicker) { margin: 7px 0; }
@@ -191,7 +193,8 @@
   .botany-width { width: calc(100% - 26px); }
   .botany-nav-row { grid-template-columns: 1fr auto; min-height: 0; gap: 8px 6px; padding: 10px 0 8px; }
   .botany-nav-row nav { grid-row: 2; grid-column: 1 / -1; width: 100%; justify-content: flex-start; font-size: 13px; }
-  .botany-nav-row nav a { padding: 6px 9px; }
+  .botany-nav-row nav a { padding: 9px; }
+  .botany-sign-in { min-height: 38px; padding-inline: 11px; min-width: 0; }
   .botany-brand { font-size: 21px; }
   .botany-home { padding-top: 13px; }
   .botany-hero { grid-template-columns: 1fr; gap: 0; padding: 7px; border-radius: 18px; }
@@ -200,7 +203,6 @@
   .botany-hero .botany-lede { margin-top: 12px; }
   .botany-hero .botany-actions { margin-top: 14px; }
   .botany-hero-photo { min-height: 180px; border-radius: 13px; }
-  .botany-hero-photo figcaption { bottom: 8px; left: 8px; font-size: 11px; }
   .botany-gardens { padding-top: 24px; }
   .botany-section-heading { margin-bottom: 11px; }
   .botany-trails, .botany-specimen-grid { gap: 8px; }
@@ -229,4 +231,21 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .botany-site *, .botany-site *::before, .botany-site *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+
+.learner-dashboard > section + section { margin-top: 28px; }
+.learner-dashboard section > h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: 12px; }
+.learner-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 14px; }
+.learner-panel { border: 1px solid var(--line); background: var(--paper); padding: 18px; border-radius: 14px; }
+.learner-grid .learner-panel { display: grid; align-content: start; gap: 6px; }
+.learner-grid h3 { font-size: 1.32rem; }
+.learner-grid .botany-button { justify-self: start; margin-top: 6px; }
+.learner-attempts { list-style: none; }
+.learner-attempts li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 12px; padding-block: 9px; }
+.learner-attempts li + li { border-top: 1px solid var(--line); }
+.learner-attempts time { color: var(--muted); font-size: .875rem; }
+@media (max-width: 570px) {
+  .botany-nav-row nav { flex-wrap: wrap; }
+  .learner-attempts li { grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; }
+  .learner-attempts time { grid-column: 1 / -1; }
 }

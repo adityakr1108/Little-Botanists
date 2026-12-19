@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../ui/AuthProvider";
+import titleImage from "../assets/little-botanists-icon.png";
 
 const pages = [
   { path: "/main", name: "Gardens" },
@@ -10,7 +11,7 @@ const pages = [
 export function Brand({ to = "/main" }) {
   return (
     <Link className="botany-brand" to={to} aria-label="Little Botanists home">
-      <span aria-hidden="true" className="botany-mark"><i /><i /><i /></span>
+      <img className="botany-mark" src={titleImage} alt="" width="37" height="37" />
       <span>Little Botanists</span>
     </Link>
   );
@@ -33,6 +34,7 @@ export default function Navbar() {
         <Brand />
         <nav aria-label="Main navigation">
           {pages.map(({ path, name: label }) => <NavLink key={path} to={path}>{label}</NavLink>)}
+          {user && <NavLink to="/progress">My progress</NavLink>}
         </nav>
         {user ? <details className="botany-account">
           <summary aria-label={name + " account menu"}>
@@ -40,7 +42,7 @@ export default function Navbar() {
             <span>{name}</span>
           </summary>
           <button type="button" onClick={signOut}>Sign out</button>
-        </details> : <Link to="/auth" className="botany-button quiet">Sign in</Link>}
+        </details> : <Link to="/auth" className="botany-button quiet botany-sign-in">Sign in</Link>}
       </div>
     </header>
   );

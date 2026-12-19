@@ -95,6 +95,15 @@
   line-height: 1.12;
 }
 
+.learning-title p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.learning-title img { flex: 0 0 20px; }
+
 .learning-tools {
   display: flex;
   justify-self: end;
