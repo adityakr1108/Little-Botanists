@@ -9,6 +9,7 @@ import { makeLearningLandscape, orientToward } from "./learningLandscape.js";
 import { setupVR } from "./VRSupport.js";
 
 import { batchGardenMeshes } from "./batchGardenMeshes.js";
+import { addGardenChildren } from "./gardenChildren.js";
 import { makeTrailSpecimen } from "./trailSpecimens.js";
 
 const PIXEL_BUDGET = 460_000;
@@ -100,11 +101,17 @@ export function initializeLearningGarden(container, theme, { signal, onNearby, o
 
     const canvas = renderer.domElement;
     canvas.setAttribute("aria-label", theme.topic + " interactive garden");
-    const { stations, walls } = makeLearningLandscape(scene, theme, theme.stops);
+    const landscape = makeLearningLandscape(scene, theme, theme.stops);
+    const { stations, walls } = landscape;
     for (const station of stations.filter(({ form }) => form)) {
       scene.add(placeModel(makeTrailSpecimen(station), station));
       onModelStatus(station.id, "ready");
     }
+    const children = addGardenChildren(scene, landscape, {
+      releaseMeshes,
+      onReady: () => { dirty = true; },
+    });
+    cleanups.push(children.dispose);
     batchGardenMeshes(scene);
 
     cleanups.push(setupEventListeners(controls, camera, canvas));
@@ -219,7 +226,8 @@ export function initializeLearningGarden(container, theme, { signal, onNearby, o
       if (heldDirection) step(heldDirection, delta * 5);
 
       const moved = !lastPosition.equals(camera.position) || !lastRotation.equals(camera.quaternion);
-      if (!moved && !dirty && !renderer.xr.isPresenting) {
+      const childrenMoved = children.update(clock.elapsedTime, camera);
+      if (!moved && !dirty && !childrenMoved && !renderer.xr.isPresenting) {
         slowFrames = 0;
         return;
       }

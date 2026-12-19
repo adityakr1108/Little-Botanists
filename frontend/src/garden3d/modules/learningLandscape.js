@@ -147,6 +147,7 @@ function makeBench(scene, x, z, angle) {
   bench.position.set(x, GROUND, z);
   bench.rotation.y = angle;
   scene.add(bench);
+  return bench;
 }
 
 function addPond(scene, x, z) {
@@ -254,10 +255,11 @@ export function makeLearningLandscape(scene, theme, stops) {
   flat(scene, new THREE.PlaneGeometry(148, 148), new THREE.MeshLambertMaterial({ map: grass }),
     0, GROUND, 0);
 
-  const trail = pathSurface(scene, theme.path, theme.feature === "logs" ? 1.38 : 1.86, theme.pathColor);
+  const trailWidth = theme.feature === "logs" ? 1.38 : 1.86;
+  const trail = pathSurface(scene, theme.path, trailWidth, theme.pathColor);
   const flowerCount = { arch: 128, pond: 100, logs: 41, raised: 57 }[theme.feature];
   addFlowerBorder(scene, trail, theme.palette, theme.feature === "logs" ? 1.6 : 2.7, flowerCount);
-  addGardenScenery(scene, theme, trail, GROUND);
+  const scenery = [addGardenScenery(scene, theme, trail, GROUND)];
 
   if (theme.feature !== "logs") {
     const random = noise(126);
@@ -269,8 +271,8 @@ export function makeLearningLandscape(scene, theme, stops) {
       tree(scene, Math.cos(angle) * (24 + random() * 8), Math.sin(angle) * (24 + random() * 8),
         size, canopy, i + 51);
     }
-    makeBench(scene, -11, 11, Math.PI / 2);
-    makeBench(scene, 12, -12, -Math.PI / 2);
+    scenery.push(makeBench(scene, -11, 11, Math.PI / 2));
+    scenery.push(makeBench(scene, 12, -12, -Math.PI / 2));
   }
 
   const stations = stops.map((stop) => {
@@ -279,7 +281,7 @@ export function makeLearningLandscape(scene, theme, stops) {
     const marker = sign(scene, theme, stop, stop.x + direction * 2.0, stop.z + 0.45);
     return { ...stop, surface, marker };
   });
-  return { stations, walls: makeBoundary() };
+  return { stations, walls: makeBoundary(), ground: GROUND, trail, trailWidth, scenery };
 }
 
 export function orientToward(camera, x, y, z) {
