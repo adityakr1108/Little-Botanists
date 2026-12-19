@@ -37,6 +37,7 @@ class ResendEmailTests(unittest.TestCase):
                     self.assertEqual(payload["to"], ["learner@example.test"])
                     self.assertEqual(payload["from"], "Little Botanists <botanists@mail.example.test>")
                     self.assertEqual(payload["subject"], subject)
+                    self.assertEqual(payload["reply_to"], "support@adityakr1108.tech")
                     for content in (payload["text"], payload["html"]):
                         self.assertIn(site + path, content)
                         if message["kind"] == "quiz":
