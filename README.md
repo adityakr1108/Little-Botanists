@@ -88,6 +88,16 @@ Built by Aditya Kumar. Model attribution files are included alongside the assets
 Set REDIS_URL in the Render backend environment to cache public garden and plant-gallery reads for five minutes. Use the provider’s rediss:// URL if it requires TLS. The API reads from PostgreSQL if Redis is absent or unavailable. Quiz and account requests use PostgreSQL.
 
 
+### Resend quiz and welcome emails
+
+Verify a Resend sending domain and set these environment variables on the Render backend:
+
+- `BOTANISTS_RESEND_API_KEY` — a Resend key with Sending access.
+- `BOTANISTS_RESEND_FROM` — a verified sender, such as `Little Botanists <botanists@mail.example.com>`.
+- `BOTANISTS_PUBLIC_URL` — your public Cloudflare Pages HTTPS origin with no path. Quiz emails link to its learner dashboard.
+
+When all three values are valid, the backend uses Resend for welcome and quiz-result emails. Without the complete Resend setup it can use the Google Apps Script settings below. Create a new test account, complete a new signed-in quiz attempt, and check both messages under **Emails** in Resend.
+
 ### Optional Gmail notifications
 
 Use a separate [Google Apps Script project](https://script.google.com/home/projects/create) for Little Botanists and paste [the relay](docs/little-botanists-email.gs) into Code.gs. Set BOTANISTS_PUBLIC_URL to your public storefront URL and BOTANISTS_RELAY_SECRET to a randomly generated 32-byte secret encoded as hex. Deploy as a web app that executes as **Me** and is accessible by **Anyone**, then authorize MailApp. The signed request check limits who can send email through the web app.
