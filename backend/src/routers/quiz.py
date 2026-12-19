@@ -1,12 +1,15 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import BackgroundTasks, APIRouter, status, HTTPException
 from pydantic import BaseModel, Field, model_validator, field_validator
 from .users import user_dependency, db_dependency, UTC_TIMEZONE
-from ..models import Quiz, Question, QuizResult, TrailQuizAttempt
+from ..models import Quiz, Question, QuizResult, TrailQuizAttempt, Users
+from ..customer_email import email_configuration, queue_email
 from enum import Enum
 from typing import List, Dict
 from datetime import datetime
 from uuid import UUID
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import SQLAlchemyError
+import logging
 import random
 
 
@@ -464,25 +467,35 @@ class TrailQuizRecord(BaseModel):
 
 
 @router.post("/trail/attempts", response_model=TrailQuizRecord)
-def record_trail_quiz(submission: TrailQuizSubmission, db: db_dependency, user: user_dependency):
+def record_trail_quiz(submission: TrailQuizSubmission, db: db_dependency, user: user_dependency, tasks: BackgroundTasks):
     key = TRAIL_QUIZ_KEYS.get(submission.garden)
     if key is None or any(answer not in (0, 1, 2) for answer in submission.answers):
         raise HTTPException(status_code=400, detail="Choose a valid trail and answer for each question.")
 
     attempt_id = str(submission.attempt_id)
-    db.execute(
+    created = db.execute(
         insert(TrailQuizAttempt).values(
             user=user, attempt_id=attempt_id, garden=submission.garden,
             answers=submission.answers,
             score=sum(answer == expected for answer, expected in zip(submission.answers, key)),
             submitted_at=datetime.now(UTC_TIMEZONE),
         ).on_conflict_do_nothing(index_elements=["user", "attempt_id"])
-    )
+        .returning(TrailQuizAttempt.attempt_id)
+    ).scalar_one_or_none()
     db.commit()
     record = db.get(TrailQuizAttempt, (user, attempt_id))
     if record.garden != submission.garden or record.answers != submission.answers:
         raise HTTPException(status_code=409, detail="This attempt was already saved with different answers.")
-    return record
+    response = TrailQuizRecord.model_validate(record)
+    if created is not None and email_configuration() is not None:
+        try:
+            recipient = db.query(Users.email).filter(Users.id == user).scalar()
+        except SQLAlchemyError:
+            logging.getLogger(__name__).warning("Could not look up the quiz email recipient.")
+            return response
+        if recipient:
+            queue_email(tasks, "quiz", recipient, garden=response.garden, score=response.score)
+    return response
 
 
 @router.get("/trail/attempts", response_model=list[TrailQuizRecord])
