@@ -1,6 +1,7 @@
 from fastapi import FastAPI, status
 from .database import engine
 from .public_cache import public_cache_lifespan
+from .customer_email import log_mail_configuration
 from .models import Base
 from .routers import plants, users, garden, quiz
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +16,7 @@ Base.metadata.create_all(bind = engine)
 
 
 app = FastAPI(lifespan=public_cache_lifespan)
+log_mail_configuration()
 app.include_router(users.router)
 app.include_router(plants.router)
 app.include_router(garden.router)

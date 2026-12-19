@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("uvicorn.error")
 _slots = BoundedSemaphore(4)
 _deployment_path = re.compile(r"/macros/s/[a-zA-Z0-9_-]+/exec")
 _resend_endpoint = "https://api.resend.com/emails"
@@ -25,21 +25,36 @@ _gardens = {
 }
 
 
-def email_configuration(*, resend_only=False):
+def _resend_configuration():
     api_key = os.getenv("BOTANISTS_RESEND_API_KEY", "").strip()
     sender = os.getenv("BOTANISTS_RESEND_FROM", "").strip()
     public_url = os.getenv("BOTANISTS_PUBLIC_URL", "").strip()
-    try:
-        url = urlsplit(public_url)
-        if (api_key and sender and url.scheme == "https" and url.hostname
-                and not url.username and not url.password and url.path in ("", "/")
-                and not url.query and not url.fragment):
-            return partial(_send_resend, api_key, sender, public_url.rstrip("/"))
-    except ValueError:
-        pass
+    issues = []
+    if not api_key:
+        issues.append("BOTANISTS_RESEND_API_KEY missing")
+    if not sender:
+        issues.append("BOTANISTS_RESEND_FROM missing")
+    if not public_url:
+        issues.append("BOTANISTS_PUBLIC_URL missing")
+    else:
+        try:
+            url = urlsplit(public_url)
+            valid_origin = (url.scheme == "https" and url.hostname
+                            and not url.username and not url.password and url.path in ("", "/")
+                            and not url.query and not url.fragment)
+        except ValueError:
+            valid_origin = False
+        if not valid_origin:
+            issues.append("BOTANISTS_PUBLIC_URL must be an HTTPS origin with no path")
 
-    if resend_only:
-        return None
+    sender_fn = None if issues else partial(_send_resend, api_key, sender, public_url.rstrip("/"))
+    return sender_fn, issues
+
+
+def email_configuration(*, resend_only=False):
+    sender, _ = _resend_configuration()
+    if sender is not None or resend_only:
+        return sender
 
     endpoint = os.getenv("BOTANISTS_GOOGLE_SCRIPT_URL", "").strip()
     secret = os.getenv("BOTANISTS_GOOGLE_SCRIPT_SECRET", "").strip()
@@ -52,6 +67,17 @@ def email_configuration(*, resend_only=False):
             and not url.query and not url.fragment and len(secret) >= 32):
         return partial(_send_google, endpoint, secret)
     return None
+
+
+def log_mail_configuration():
+    sender, issues = _resend_configuration()
+    if sender is not None:
+        logger.info("Little Botanists email provider: Resend configured.")
+        return
+
+    fallback = "Apps Script for welcome and quiz only" if email_configuration() else "email disabled"
+    logger.warning("Little Botanists email provider: %s. Resend configuration: %s.",
+                   fallback, "; ".join(issues))
 
 
 class GoogleResponseRedirect(HTTPRedirectHandler):
@@ -167,4 +193,4 @@ def _send_resend(api_key, sender, site, message):
         }).encode(),
     )
     with build_opener(NoEmailRedirect()).open(request, timeout=8):
-        pass
+        logger.info("Little Botanists %s email accepted by Resend.", message["kind"])
