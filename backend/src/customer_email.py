@@ -140,7 +140,7 @@ def _send_resend(api_key, sender, site, message):
         headers={"Content-Type": "application/json", "Authorization": "Bearer " + api_key},
         data=json.dumps({
             "from": sender, "to": [message["email"]], "subject": subject,
-            "text": text, "html": html,
+            "text": text, "html": html, "reply_to": "support@adityakr1108.tech",
         }).encode(),
     )
     with build_opener(NoEmailRedirect()).open(request, timeout=8):
