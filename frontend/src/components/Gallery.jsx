@@ -1,7 +1,7 @@
-import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiUrl } from "../config/api";
+import { getApiBaseUrl } from "../config/api";
+import { readGallery, validGallery } from "../lib/plantGallery";
 import { specimenCatalog, specimenCells } from "../config/siteContent";
 import plantFieldNotes from "../config/plantFieldNotes.json";
 import plantPhotos from "../config/plantPhotos.json";
@@ -155,17 +155,26 @@ export default function Gallery() {
 
     async function loadRecords() {
       try {
-        const all = [];
-        const batchSize = 100;
-        for (let skip = 0; ; skip += batchSize) {
-          const { data } = await axios.get(apiUrl("plants/all"), {
-            params: { skip, limit: batchSize },
-            signal: controller.signal,
-          });
-          all.push(...data);
-          if (data.length < batchSize) break;
+        const signal = controller.signal;
+        const cacheUrl = import.meta.env.VITE_GALLERY_CACHE_URL
+          || (import.meta.env.PROD ? "/plant-gallery-data" : "");
+        if (cacheUrl) {
+          try {
+            const response = await fetch(cacheUrl, { signal, credentials: "omit" });
+            if (response.ok) {
+              const plants = await response.json();
+              if (validGallery(plants) && !signal.aborted) {
+                setRecords(plants);
+                return;
+              }
+            }
+          } catch {
+            signal.throwIfAborted();
+          }
         }
-        if (!controller.signal.aborted) setRecords(all);
+
+        const plants = await readGallery(getApiBaseUrl(), signal);
+        if (!signal.aborted) setRecords(plants);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       } finally {

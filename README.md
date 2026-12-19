@@ -115,6 +115,14 @@ In GitHub, select **Settings → Pages → GitHub Actions**. Set the repository 
 
 `adityakr1108.tech` uses the Cloudflare nameservers `aron.ns.cloudflare.com` and `javon.ns.cloudflare.com`. Once the zone is **Active**, attach `littlegarden.adityakr1108.tech` under **Workers & Pages → Little Botanists → Custom domains**. Cloudflare Pages creates the DNS record when the zone and project are in the same account. [Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 
+### Redis plant gallery snapshot
+
+In the production Cloudflare Pages project's **Settings → Variables and Secrets**, set `UPSTASH_REDIS_REST_URL` to the Upstash HTTPS REST endpoint and add `UPSTASH_REDIS_REST_TOKEN` as an encrypted secret with read and write access. Set the same `VITE_API_BASE_URL` documented above for the Pages Function to use at runtime. The optional `REDIS_URL` in Render is still used for the backend's separate short-lived caches. [Upstash REST credentials](https://upstash.com/docs/redis/features/restapi)
+
+Deploy Pages and open `/plant-gallery-data` once while Render is available. The function fetches every page of plant records and saves the complete gallery under `little-botanists:public:v1:gallery`. The next request should return `X-Catalog-Cache: redis`. After five minutes, Cloudflare serves the last stored gallery while refreshing it in the background. Keep the snapshot key in Redis for availability during Render outages. Gallery images are already bundled with the frontend. If Redis is unavailable, the gallery tries the live API and can still show bundled featured plants.
+
+GitHub Pages uses the same public Cloudflare cache endpoint. Set the GitHub Actions variable `VITE_GALLERY_CACHE_URL` only if you move it to another hostname. Quiz submissions and account operations still run through Render.
+
 ## Quiz emails, welcome emails, and Gmail forwarding
 
 Verify `mail.adityakr1108.tech` in **Resend → Domains**. This deployment uses **Tokyo**. In the Cloudflare root zone, add the exact sending records from Resend, including the DKIM TXT and the SPF TXT and MX return-path records. Use **Auto configure** if offered. The same verified sending domain serves both Little Botanists and The Market Walk. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
