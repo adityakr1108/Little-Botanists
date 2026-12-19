@@ -3,8 +3,11 @@ import { useState } from "react";
 import { apiUrl } from "../config/api";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
+import PasswordStrength from "./PasswordStrength";
+import { passwordPolicyIssue } from "../lib/passwordPolicy";
 
 export default function PasswordRecovery({ token, onBack, onComplete }) {
+  const [newPassword, setNewPassword] = useState("");
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -14,14 +17,17 @@ export default function PasswordRecovery({ token, onBack, onComplete }) {
     if (working) return;
     setError("");
     const fields = new FormData(event.currentTarget);
-    const password = fields.get("password");
-    if (token && password !== fields.get("confirmPassword")) {
-      setError("The passwords do not match.");
-      return;
-    }
-    if (token && new TextEncoder().encode(password).length > 72) {
-      setError("This password is too long. Use fewer characters.");
-      return;
+    const password = String(fields.get("password") ?? "");
+    if (token) {
+      const issue = passwordPolicyIssue(password);
+      if (issue) {
+        setError(issue);
+        return;
+      }
+      if (password !== fields.get("confirmPassword")) {
+        setError("The passwords do not match.");
+        return;
+      }
     }
 
     setWorking(true);
@@ -47,10 +53,13 @@ export default function PasswordRecovery({ token, onBack, onComplete }) {
         <>
           {token ? (
             <>
-              <Input id="reset-password" label="New password" name="password" type="password" minLength={15} maxLength={72}
-                autoComplete="new-password" required />
-              <Input id="reset-confirm-password" label="Confirm new password" name="confirmPassword" type="password" minLength={15} maxLength={72}
-                autoComplete="new-password" required />
+              <Input id="reset-password" label="New password" name="password" type="password"
+                autoComplete="new-password" required value={newPassword}
+                onChange={(event) => { setNewPassword(event.target.value); setError(""); }}
+                aria-describedby="reset-password-strength" />
+              <PasswordStrength id="reset-password-strength" password={newPassword} />
+              <Input id="reset-confirm-password" label="Confirm new password" name="confirmPassword" type="password"
+                autoComplete="new-password" required onChange={() => setError("")} />
             </>
           ) : <Input id="reset-email" label="Email" name="email" type="email" maxLength={254} autoComplete="email" required />}
           <Button type="submit" loading={working}>{token ? "Change password" : "Send reset link"}</Button>

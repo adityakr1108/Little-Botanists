@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { apiUrl } from "../config/api";
 import { trailCatalog } from "../config/siteContent";
 import { useAuth } from "../ui/AuthProvider";
+import GoogleAccess from "./GoogleAccess";
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -34,6 +35,7 @@ export default function LearnerDashboard() {
         <h1>My quiz progress</h1>
         <p className="botany-lede">See your recent quiz attempts and your best score on each trail.</p>
       </section>
+      <GoogleAccess authToken={authToken} />
       {error ? <div role="alert" className="learner-panel">
         <p>Quiz history could not load.</p>
         <button type="button" className="botany-button quiet" onClick={() => { setError(false); setRevision(value => value + 1); }}>Try again</button>

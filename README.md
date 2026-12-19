@@ -139,6 +139,12 @@ Use a separate Little Botanists key with **Sending access** scoped to this domai
 
 Complete Resend settings enable welcome and quiz-result messages. Results link to **My progress** at `/progress`. Replies use `support@adityakr1108.tech`. In **Cloudflare → Email Service → Email Routing**, onboard the root domain if needed, verify your destination Gmail, and set a rule that forwards the support alias to it. Keep Cloudflare’s root routing MX and Resend’s sending-subdomain MX on their respective hostnames. [Cloudflare Email Routing](https://developers.cloudflare.com/email-service/get-started/route-emails/)
 
+### Google sign-in
+
+In Google Auth Platform, use an External web client. Add `https://littlegarden.adityakr1108.tech` and, for GitHub Pages, `https://adityakr1108.github.io` as authorized JavaScript origins. Leave redirect URIs empty for the popup flow. Add the same public Google Client ID as `BOTANISTS_GOOGLE_CLIENT_ID` on Render and `VITE_GOOGLE_CLIENT_ID` in Cloudflare Pages and GitHub Actions. Deploy the backend and frontend. [Google Identity Services setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+
+New Google users can sign in immediately. A mobile number is required when creating an account through the email form. Existing Little Botanists users sign in first and can link a Google account with the same email from **My progress**. Direct signup uses Gmail or Google Workspace accounts. Users with other Google account email addresses can register through the email form and link Google from their signed-in account.
+
 ### Password recovery
 
 Little Botanists sends password reset links through Resend using the same three Render variables above. Set `BOTANISTS_PUBLIC_URL` to the canonical Cloudflare Pages origin. The links open the Cloudflare site even when the request came from the GitHub Pages edition. Deploy the backend and frontends, then use **Forgot password?** on the sign-in screen. The backend creates the `password_resets` table during startup using its existing database setup.

@@ -3,24 +3,38 @@ import { useState } from "react";
 import { apiUrl } from "../config/api";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
+import PasswordStrength from "./PasswordStrength";
+import { passwordPolicyIssue } from "../lib/passwordPolicy";
 
 function Register({ onRegistered }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mobile, setMobile] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    const normalizedMobile = mobile.trim().replace(/[ ()-]/g, "");
+    if (!/^\+?[0-9]{7,15}$/.test(normalizedMobile)) {
+      setError("Enter a valid mobile number with 7 to 15 digits.");
+      return;
+    }
+    const issue = passwordPolicyIssue(password);
+    if (issue) {
+      setError(issue);
+      return;
+    }
     setLoading(true);
     try {
       const res = await axios.post(apiUrl("user/create"), {
         first_name: firstName,
         last_name: lastName,
         email,
+        mobile: normalizedMobile,
         password,
         confirm_password: password,
       });
@@ -76,6 +90,16 @@ function Register({ onRegistered }) {
         required
       />
       <Input
+        id="signup-mobile"
+        label="Mobile number"
+        type="tel"
+        autoComplete="tel"
+        value={mobile}
+        onChange={(e) => setMobile(e.target.value)}
+        maxLength={40}
+        required
+      />
+      <Input
         id="password"
         label="Password"
         type="password"
@@ -83,8 +107,10 @@ function Register({ onRegistered }) {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         autoComplete="new-password"
+        aria-describedby="signup-password-strength"
         required
       />
+      <PasswordStrength id="signup-password-strength" password={password} />
       <Button type="submit" className="w-full" loading={loading}>
         Create account
       </Button>

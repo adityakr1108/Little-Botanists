@@ -24,6 +24,27 @@ class Users(Base):
 
 
 
+class GoogleIdentity(Base):
+    __tablename__ = "google_identities"
+
+    subject = Column(String(255), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
+
+
+class GoogleSignInNonce(Base):
+    __tablename__ = "google_sign_in_nonces"
+
+    nonce = Column(String(64), primary_key=True)
+    expires_at = Column(Integer, nullable=False, index=True)
+
+
+class UserMobile(Base):
+    __tablename__ = "user_mobile_numbers"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    mobile = Column(String(16), nullable=False)
+
+
 class PasswordReset(Base):
     __tablename__ = "password_resets"
 
