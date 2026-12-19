@@ -279,7 +279,7 @@ export function makeLearningLandscape(scene, theme, stops) {
     const marker = sign(scene, theme, stop, stop.x + direction * 2.0, stop.z + 0.45);
     return { ...stop, surface, marker };
   });
-  return { stations, walls: makeBoundary() };
+  return { stations, walls: makeBoundary(), ground: GROUND };
 }
 
 export function orientToward(camera, x, y, z) {

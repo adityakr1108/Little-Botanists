@@ -135,14 +135,21 @@ function evergreen(group, x, z, height, alternate) {
   }
 }
 
-function woodland(group, trail) {
+function woodland(group, trail, stops) {
+  function plantEvergreen(x, z, height, alternate) {
+    const canopyRadius = height * .245;
+    if (stops.some(stop => Math.hypot(x - stop.x, z - stop.z) <
+      canopyRadius + Math.max(3.4, stop.height * 1.04) / 2 + .65)) return;
+    evergreen(group, x, z, height, alternate);
+  }
+
   for (const [x, z, height] of [
     [-10, 12, 8.4], [10, 13, 7.8], [-12, 4, 8.2], [12, 4, 9.6], [-10, -5, 7.1], [12, -4, 8.8],
-    [-13, -13, 10.0], [12, -12, 8.8], [-7, -20, 9.2], [4, -21, 8.1], [14, -18, 10.6],
-  ]) evergreen(group, x, z, height, x > 0);
+    [-13, -13, 10.0], [12, -12, 8.8], [-7, -20, 9.2], [4, -21, 8.1], [21, -16, 10.6],
+  ]) plantEvergreen(x, z, height, x > 0);
   for (let i = 0; i < 22; i++) {
     const angle = i * Math.PI * 2 / 22;
-    evergreen(group, Math.cos(angle) * 25.5, Math.sin(angle) * 25.5, 6.2 + (i * 7 % 9) * .64, i % 2 === 0);
+    plantEvergreen(Math.cos(angle) * 25.5, Math.sin(angle) * 25.5, 6.2 + (i * 7 % 9) * .64, i % 2 === 0);
   }
 
   for (const [x, z, angle] of [[-7.8, 11.2, .16], [9.8, 1.8, .45], [-11.8, -10.2, -.4]]) {
@@ -182,12 +189,17 @@ function herbWorkshop(group, trail) {
   for (const [x, y] of [[-3.1, 2.7], [3.1, 2.7], [0, 4.15], [-1.55, 3.37], [1.55, 3.37]]) {
     box(group, dark, x, y, 0, .095, .10, 16.4);
   }
-  for (const x of [-1.55, 1.55]) {
-    const glass = add(group, new THREE.PlaneGeometry(3.40, 15.9), "#b6daca", x, 3.42, 0, {
+  const halfSpan = 3.1;
+  const eave = 2.66;
+  const ridge = 4.15;
+  const pitch = Math.atan2(ridge - eave, halfSpan);
+  for (const side of [-1, 1]) {
+    const glass = add(group, new THREE.PlaneGeometry(Math.hypot(halfSpan, ridge - eave), 16), "#b6daca",
+      side * halfSpan / 2, (eave + ridge) / 2 + .025, 0, {
       transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide,
     });
-    glass.rotation.x = -Math.PI / 2;
-    glass.rotation.y = x > 0 ? -.447 : .447;
+    glass.rotateZ(-side * pitch);
+    glass.rotateX(-Math.PI / 2);
   }
 
   for (let i = 0; i < 31; i++) {
@@ -222,7 +234,7 @@ export function addGardenScenery(scene, theme, trail, ground) {
   props.position.y = ground;
   if (theme.feature === "arch") sunnyCourt(props, trail);
   else if (theme.feature === "pond") waterGarden(props, trail);
-  else if (theme.feature === "logs") woodland(props, trail);
+  else if (theme.feature === "logs") woodland(props, trail, theme.stops);
   else herbWorkshop(props, trail);
   scene.add(props);
 }
