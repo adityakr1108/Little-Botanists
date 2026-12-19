@@ -208,3 +208,35 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .learning-stage[data-ready="true"]::after,
+  .garden3d-loader:is(.hidden, .garden3d-loader-hidden) + .garden3d-canvas::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, #e6edc72b, #1b392abf 85%);
+    animation: garden3d-reveal 850ms ease-out both;
+  }
+
+  .learning-stage[data-ready="true"] ~ .learning-card[data-panel="welcome"] {
+    animation: garden3d-guide-enter 420ms ease-out both;
+  }
+
+  @keyframes garden3d-reveal {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes garden3d-guide-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

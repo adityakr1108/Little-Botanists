@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 _client: Redis | None = None
 _KEY_PREFIX = "little-botanists:public:v1:"
 _TTL_SECONDS = 300
+_GALLERY_REVISION = "gallery:revision"
 
 
 @asynccontextmanager
@@ -49,6 +50,19 @@ async def read_public(key):
         return json.loads(value) if value is not None else None
     except (RedisError, ValueError):
         return None
+
+
+async def gallery_revision():
+    return await read_public(_GALLERY_REVISION) or 0
+
+
+async def mark_gallery_changed():
+    if _client is None:
+        return
+    try:
+        await _client.incr(_KEY_PREFIX + _GALLERY_REVISION)
+    except RedisError:
+        logger.warning("Could not publish the plant gallery change to Redis.")
 
 
 async def cache_public(key, value):

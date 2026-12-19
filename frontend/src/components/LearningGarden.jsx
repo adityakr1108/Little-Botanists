@@ -85,7 +85,7 @@ export default function LearningGarden({ slug, theme }) {
 
   return (
     <main className="learning-garden" style={{ "--trail-accent": theme.accent }}>
-      <div ref={containerRef} className="learning-stage">
+      <div ref={containerRef} className="learning-stage" data-ready={ready}>
         <div data-garden-canvas className="learning-canvas" />
       </div>
 
