@@ -1,19 +1,43 @@
-import { useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../ui/AuthProvider";
 import { Brand } from "./Navbar";
+import { warmAccountApi } from "../config/api";
 import { pathsPhoto } from "../config/siteContent";
 import Register from "./Register";
 import Login from "./Login";
+import PasswordRecovery from "./PasswordRecovery";
 
 export default function Auth() {
   const [showLogin, setShowLogin] = useState(true);
   const [createdEmail, setCreatedEmail] = useState("");
-  const { user, checkingSession } = useAuth();
+  const [recovering, setRecovering] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
+  const { user, checkingSession, setAuthToken } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const token = location.hash.startsWith("#reset=") ? location.hash.slice(7) : "";
+  const recoveryForm = Boolean(token) || recovering;
 
-  if (checkingSession) return <p className="botany-notice" role="status">Loading your session…</p>;
-  if (user) return <Navigate replace to={location.state?.from ?? "/main"} />;
+  useEffect(() => {
+    if (token || (!checkingSession && !user)) warmAccountApi();
+  }, [checkingSession, token, user]);
+
+  if (!token && checkingSession) return <p className="botany-notice" role="status">Loading your session…</p>;
+  if (!token && user) return <Navigate replace to={location.state?.from ?? "/main"} />;
+
+  function returnToSignIn() {
+    setRecovering(false);
+    setShowLogin(true);
+    if (token) navigate("/auth", { replace: true });
+  }
+
+  function finishReset(message) {
+    localStorage.removeItem("token");
+    setAuthToken(null);
+    setResetNotice(message);
+    returnToSignIn();
+  }
 
   function finishRegistration(email) {
     setCreatedEmail(email);
@@ -25,15 +49,24 @@ export default function Auth() {
       <section className="botany-auth-main">
         <Brand />
         <div className="botany-auth-inner">
-          <div className="botany-auth-switch" aria-label="Account options">
+          {!recoveryForm && <div className="botany-auth-switch" aria-label="Account options">
             <button type="button" aria-pressed={showLogin} onClick={() => setShowLogin(true)}>Sign in</button>
             <button type="button" aria-pressed={!showLogin} onClick={() => setShowLogin(false)}>Create account</button>
-          </div>
-          <h1>{showLogin ? "Welcome back." : "Start exploring."}</h1>
+          </div>}
+          <h1>{recoveryForm ? "Reset your password" : showLogin ? "Welcome back." : "Start exploring."}</h1>
           <p className="botany-auth-intro">
-            {showLogin ? "Sign in to take quizzes and save your results." : "Create an account to take quizzes and keep your results."}
+            {recoveryForm ? (token ? "Choose a new password with at least 15 characters." : "Enter the email on your account.")
+              : showLogin ? "Sign in to take quizzes and save your results." : "Create an account to take quizzes and keep your results."}
           </p>
-          {showLogin ? <Login initialEmail={createdEmail} /> : <Register onRegistered={finishRegistration} />}
+          {recoveryForm ? (
+            <PasswordRecovery key={token ? "complete" : "request"} token={token} onBack={returnToSignIn} onComplete={finishReset} />
+          ) : showLogin ? (
+            <>
+              {resetNotice && <p className="botany-auth-message" role="status">{resetNotice}</p>}
+              <Login initialEmail={createdEmail} />
+              <button type="button" className="botany-button quiet" onClick={() => setRecovering(true)}>Forgot password?</button>
+            </>
+          ) : <Register onRegistered={finishRegistration} />}
         </div>
       </section>
       <aside className="botany-auth-photo">

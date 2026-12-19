@@ -3,7 +3,8 @@ from typing import Annotated
 from fastapi import BackgroundTasks, APIRouter, Depends, status, HTTPException
 from ..customer_email import queue_email
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from ..models import Users
+from ..models import PasswordReset, Users
+from ..password_reset import complete_password_reset, request_password_reset
 from ..database import SessionLocal
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ValidationError, model_validator, constr, Field
@@ -130,17 +131,17 @@ oauth2_bearer = OAuth2PasswordBearer(tokenUrl='user/token')
 
 
 # returns user uuid by validating jwt token
-async def get_current_user(jwt_token : Annotated[str, Depends(oauth2_bearer)]) -> int:
+def get_current_user(db: db_dependency, jwt_token: Annotated[str, Depends(oauth2_bearer)]) -> int:
     try:
         payload = jwt.decode(jwt_token, key=JWT_SECRET, algorithms=[JWT_ALGORITHM])
 
-        # checking expiry of token
-        print(payload)
-
         user_id = payload.get("id")
         exp = payload.get("exp")
+        if not isinstance(user_id, int) or not isinstance(exp, (int, float)) or exp <= datetime.now(UTC_TIMEZONE).timestamp():
+            raise JWTError("Invalid token claims")
 
-        if user_id is None or exp < datetime.now(UTC_TIMEZONE).timestamp():
+        reset = db.get(PasswordReset, user_id)
+        if payload.get("session_version", 0) != (reset.session_version if reset else 0):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="user not authenticated"
@@ -207,21 +208,49 @@ async def create_user(db : db_dependency, create_user_request: UserCreationReque
 
 
 
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=1, max_length=254)
+
+
+class PasswordResetCompletion(BaseModel):
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    password: str = Field(min_length=15, max_length=72)
+
+
+@router.post("/password-reset/request", status_code=status.HTTP_202_ACCEPTED)
+def start_password_reset(request: PasswordResetRequest, tasks: BackgroundTasks):
+    tasks.add_task(request_password_reset, request.email.strip().lower())
+    return {"detail": "If an account exists for that email, we will send a reset link."}
+
+
+@router.post("/password-reset/complete")
+def finish_password_reset(request: PasswordResetCompletion, db: db_dependency):
+    if len(request.password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=400, detail="Use a password of no more than 72 UTF-8 bytes.")
+    if not complete_password_reset(db, request.token, request.password):
+        raise HTTPException(status_code=400, detail="This reset link is invalid or expired. Request a new one.")
+    return {"detail": "Password changed. Sign in with your new password."}
+
+
 # returns jwt token for api authentication
 @router.post('/token', status_code=status.HTTP_200_OK, response_model=Token)
 async def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm = Depends()):
 
     # checking user in db
-    user = db.query(Users).filter(Users.email == form_data.username).first()
-
-
-    if user is None:
+    account = (
+        db.query(Users, PasswordReset.session_version)
+        .outerjoin(PasswordReset, PasswordReset.user_id == Users.id)
+        .filter(Users.email == form_data.username.strip().lower())
+        .first()
+    )
+    if account is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="invalid email and password"
         )
 
 
+    user, session_version = account
     # Stored hash must be string or bytes; bcrypt.checkpw needs bytes.
     stored = user.hashed_password
     if not stored or not isinstance(stored, (str, bytes)):
@@ -246,6 +275,7 @@ async def get_jwt_token(db : db_dependency, form_data: OAuth2PasswordRequestForm
     # creating jwt token
     payload = {
         "id" : user.id,
+        "session_version": session_version or 0,
         "email" : user.email,
         "first_name" : user.first_name,
         "last_name" : user.last_name,

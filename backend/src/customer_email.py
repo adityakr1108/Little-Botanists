@@ -25,7 +25,7 @@ _gardens = {
 }
 
 
-def email_configuration():
+def email_configuration(*, resend_only=False):
     api_key = os.getenv("BOTANISTS_RESEND_API_KEY", "").strip()
     sender = os.getenv("BOTANISTS_RESEND_FROM", "").strip()
     public_url = os.getenv("BOTANISTS_PUBLIC_URL", "").strip()
@@ -37,6 +37,9 @@ def email_configuration():
             return partial(_send_resend, api_key, sender, public_url.rstrip("/"))
     except ValueError:
         pass
+
+    if resend_only:
+        return None
 
     endpoint = os.getenv("BOTANISTS_GOOGLE_SCRIPT_URL", "").strip()
     secret = os.getenv("BOTANISTS_GOOGLE_SCRIPT_SECRET", "").strip()
@@ -73,6 +76,17 @@ def queue_email(tasks, kind, recipient, **details):
         tasks.add_task(_send_email, sender, {"kind": kind, "email": recipient, **details})
 
 
+def password_reset_mailer():
+    sender = email_configuration(resend_only=True)
+    if sender is None:
+        return None
+
+    def send(recipient, token):
+        _send_email(sender, {"kind": "password_reset", "email": recipient, "token": token})
+
+    return send
+
+
 def _send_email(sender, message):
     if not _slots.acquire(blocking=False):
         logger.warning("Could not send Little Botanists %s email: email sender is busy.", message["kind"])
@@ -103,6 +117,15 @@ def _send_google(endpoint, secret, message):
 
 
 def _resend_content(message, site):
+    if message["kind"] == "password_reset":
+        token = message.get("token", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+            raise ValueError("Invalid password reset token")
+        return (
+            "Reset your Little Botanists password", "Choose a new password",
+            "This link expires in 30 minutes and can be used once. If you did not ask for a reset, ignore this email.",
+            "Reset my password", site + "/auth#reset=" + token,
+        )
     if message["kind"] == "welcome":
         return (
             "Welcome to Little Botanists", "Welcome, botanist!",
