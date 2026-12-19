@@ -15,7 +15,7 @@ export async function readGallery(apiBase, signal) {
     const response = await fetch(`${base}/plants/all?skip=${skip}&limit=${batchSize}`, {
       headers: { Accept: "application/json" },
       credentials: "omit",
-      redirect: "error",
+      redirect: "manual",
       signal,
     });
     if (!response.ok) throw new Error("Plant catalog request failed");
