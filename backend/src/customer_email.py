@@ -186,7 +186,12 @@ def _send_resend(api_key, sender, site, message):
 """
     request = Request(
         _resend_endpoint, method="POST",
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + api_key},
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + api_key,
+            # Identify this client explicitly instead of using urllib's default User-Agent.
+            "User-Agent": "LittleBotanists/1.0",
+        },
         data=json.dumps({
             "from": sender, "to": [message["email"]], "subject": subject,
             "text": text, "html": html, "reply_to": "support@adityakr1108.tech",
