@@ -107,7 +107,7 @@ New learner sessions last 24 hours. When Render has `REDIS_URL` set, the backend
 | `VITE_API_BASE_URL` | `https://little-botanists-api.onrender.com` |
 | `VITE_ASSET_BASE_URL` | `https://msxyopzoujriapunpngi.supabase.co/storage/v1/object/public/garden-assets`, or the URL of your equivalent public asset bucket |
 
-Set the variables in the production Pages project's **Settings → Variables and Secrets**. The asset bucket uses `models/<plant>/trail.glb` and `media/<filename>`. With an external asset base, Vite skips the `public` folder. The gallery photos and favicon are imported from `frontend/src/assets` and included in both deployments. [Cloudflare Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+Set the variables in the production Pages project's **Settings → Variables and Secrets**. The asset bucket uses `models/<plant>/trail.glb` and `media/<filename>`. With an external asset base, Vite skips bulk copying the `public` folder and emits `robots.txt` and `sitemap.xml` separately. The gallery photos and favicon are imported from `frontend/src/assets` and included in both deployments. [Cloudflare Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/)
 
 ### GitHub Pages
 
