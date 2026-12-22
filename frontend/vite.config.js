@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -20,7 +21,20 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: isGitHubPages ? `${(process.env.PAGES_BASE_PATH ?? '').replace(/\/+$/, '')}/` : '/',
-    plugins: [react()],
+    plugins: [
+      react(),
+      assetBase && {
+        name: 'publish-crawler-files',
+        apply: 'build',
+        generateBundle() {
+          // External garden assets disable Vite's public directory copy.
+          for (const fileName of ['robots.txt', 'sitemap.xml']) {
+            const source = readFileSync(new URL(`./public/${fileName}`, import.meta.url))
+            this.emitFile({ type: 'asset', fileName, source })
+          }
+        },
+      },
+    ],
     build: { copyPublicDir: !assetBase },
   }
 })
