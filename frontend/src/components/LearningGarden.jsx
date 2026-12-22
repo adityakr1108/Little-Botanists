@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { initializeLearningGarden } from "../garden3d/modules/learningScene";
 import { useGardenNarration } from "../hooks/useGardenNarration";
 import { observationSources } from "../garden3d/learningGardens";
+import { trackFirstPlantDiscovery } from "../garden3d/discoveryAnalytics";
 import titleImage from "../assets/little-botanists-icon.png";
 import "./LearningGarden.css";
 
@@ -41,6 +42,7 @@ export default function LearningGarden({ slug, theme }) {
       announce(stop ?? null);
       if (!stop) return;
       setDiscovered((previous) => previous.has(id) ? previous : new Set([...previous, id]));
+      trackFirstPlantDiscovery();
       setActiveId(id);
       setPanel((previous) => previous === "notes" ? previous : "plant");
     }
